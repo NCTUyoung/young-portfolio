@@ -21,6 +21,11 @@
  */
 import { execSync } from 'node:child_process'
 
+// Nitro's @vercel/nft only uses @mapbox/node-pre-gyp to locate binaries.
+// A clean install and Pages build pass with this tar module blocked from
+// loading. Remove these entries when node-pre-gyp supports patched tar 8.
+const tarBuildOnly = 'tar 7 via Nitro tracing; unused in the Pages build and absent from its static output'
+
 /** GHSA id → why it is build/dev-only and safe for a static deploy. Revisit on upgrades. */
 const ALLOWLIST = {
   'GHSA-4x5r-pxfx-6jf8': '@babel/core source-map arbitrary file read — build-time transform only',
@@ -35,7 +40,26 @@ const ALLOWLIST = {
   'GHSA-mm7m-92g8-7m47': 'nuxt build/SSR advisory — no Node runtime in static deploy',
   'GHSA-v5rq-49vh-5v5c': '@nuxt/devtools 3.4.2 pins simple-git 3.x and argv-parser 1.x; patched 4.x is outside its supported range, and devtools is not shipped in static Pages',
   'GHSA-vfj7-8cjw-p6xm': 'braces 3.0.3 via Tailwind CSS 3 file scanning; no patched release is available, and this build-time tool is not shipped in static Pages',
-  'GHSA-x6jw-m9v5-85vh': '@nuxt/devtools 3.4.2 pins simple-git 3.x; patched 4.x is outside its supported range, and devtools is not shipped in static Pages'
+  'GHSA-x6jw-m9v5-85vh': '@nuxt/devtools 3.4.2 pins simple-git 3.x; patched 4.x is outside its supported range, and devtools is not shipped in static Pages',
+  'GHSA-25mm-r35j-6hgm': tarBuildOnly,
+  'GHSA-3wwj-8j6r-q339': tarBuildOnly,
+  'GHSA-4pf9-5fpx-xmr6': tarBuildOnly,
+  'GHSA-6wwr-g865-f46r': tarBuildOnly,
+  'GHSA-72fp-85cc-g945': tarBuildOnly,
+  'GHSA-7c32-79xj-j3jp': tarBuildOnly,
+  'GHSA-9239-v992-p74f': tarBuildOnly,
+  'GHSA-98v3-7xjr-fg83': tarBuildOnly,
+  'GHSA-9hmx-4f52-v64x': tarBuildOnly,
+  'GHSA-ffhw-4r4q-5cwv': tarBuildOnly,
+  'GHSA-gvrf-jx37-rjv5': tarBuildOnly,
+  'GHSA-hqgx-p3r3-2cfg': tarBuildOnly,
+  'GHSA-jmj2-9c5q-vw73': tarBuildOnly,
+  'GHSA-mhqm-9wj8-w7r4': tarBuildOnly,
+  'GHSA-mpg7-vg3p-wc3m': tarBuildOnly,
+  'GHSA-qv2w-fc3h-pm27': tarBuildOnly,
+  'GHSA-rgjp-p5j7-w36x': tarBuildOnly,
+  'GHSA-wpwg-r92p-fjjh': tarBuildOnly,
+  'GHSA-xm6h-2993-3ch9': tarBuildOnly
 }
 
 function getAudit () {
