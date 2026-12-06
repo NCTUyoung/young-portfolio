@@ -43,18 +43,6 @@
       <div class="museum__floor" aria-hidden="true" />
     </div>
 
-    <nav
-      v-if="!selectedYear && groups.length"
-      id="gallery-year-index"
-      class="museum__year-index"
-      aria-label="按年代看繪畫"
-    >
-      <span>按年代看</span>
-      <NuxtLink v-for="group in groups" :key="group.eventName" :to="yearRoute(group.eventName)" data-testid="gallery-year-entry">
-        {{ group.year }}
-      </NuxtLink>
-    </nav>
-
     <div v-if="remainingGroups.length" class="museum__rooms">
       <article v-for="group in remainingGroups" :key="group.eventName" class="museum__room">
         <header class="museum__room-head">
@@ -124,7 +112,6 @@ const featureSizes = '(max-width: 767px) 88vw, (max-width: 1200px) 65vw, 850px'
 const frameSizes = '(max-width: 767px) 86vw, (max-width: 1200px) 42vw, 550px'
 
 const allImages = computed(() => props.groups.flatMap(group => group.images))
-const yearRoute = (eventName: string) => `/gallery/digital/${encodeURIComponent(eventName)}`
 const featured = computed(() => {
   const images = allImages.value
   const hero = images.find(item => item.series?.includes('hero'))
@@ -170,31 +157,6 @@ function aspectOf (item: GalleryItem): string {
   border-top: 1px solid var(--museum-line);
   background: linear-gradient(to bottom, color-mix(in srgb, var(--museum-line) 62%, transparent), transparent);
 }
-.museum__year-index {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 1.15rem;
-  margin-top: clamp(2rem, 4vw, 3.25rem);
-  padding-block: 0.4rem;
-  border-block: 1px solid var(--museum-line);
-  scroll-margin-top: 6rem;
-  color: var(--museum-muted);
-  font-size: 0.85rem;
-}
-.museum__year-index a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--museum-ink);
-  font-variant-numeric: tabular-nums;
-  text-decoration: underline;
-  text-underline-offset: 0.32em;
-  text-decoration-color: var(--museum-line);
-}
-.museum__year-index a:hover { text-decoration-color: currentColor; }
-.museum__year-index a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
 .museum__feature {
   display: flex;
   align-items: center;

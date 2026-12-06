@@ -10,15 +10,6 @@
   >
     <div class="archive-controls__identity">
       <div>
-        <NuxtLink
-          v-if="world === 'kai' && selectedEvent"
-          :to="{ path: '/gallery/digital', hash: '#gallery-year-index' }"
-          class="archive-controls__return"
-          data-testid="gallery-year-return"
-        >
-          <Icon name="lucide:arrow-left" aria-hidden="true" />
-          繪畫館
-        </NuxtLink>
         <component :is="hasMapHeading ? 'h2' : 'h1'" id="gallery-archive-title" class="archive-controls__title font-jp" tabindex="-1">
           {{ title }}
         </component>
@@ -27,23 +18,6 @@
     </div>
 
     <div class="archive-controls__commandbar">
-      <nav class="gallery-tabs__list" aria-label="切換展館">
-        <NuxtLink
-          :to="{ path: '/gallery/digital', query: route.query }"
-          :aria-current="world === 'kai' ? 'location' : undefined"
-          class="gallery-tabs__link"
-        >
-          繪畫館
-        </NuxtLink>
-        <NuxtLink
-          :to="{ path: '/gallery/photography', query: route.query }"
-          :aria-current="world === 'kage' ? 'location' : undefined"
-          class="gallery-tabs__link"
-        >
-          攝影館
-        </NuxtLink>
-      </nav>
-
       <button
         ref="disclosureButtonRef"
         type="button"
@@ -73,7 +47,7 @@
         class="archive-controls__drawer"
         data-testid="gallery-filter-drawer"
       >
-        <EventFilter class="!mb-0" />
+        <EventFilter v-if="world === 'kage'" class="!mb-0" />
         <GalleryFilterToolbar class="!mb-0" />
       </div>
     </Transition>
@@ -104,7 +78,6 @@ const emit = defineEmits<{
 }>()
 
 const galleryStore = useGalleryStore()
-const route = useRoute()
 const { filterState } = storeToRefs(galleryStore)
 
 const drawerOpen = ref(false)
@@ -118,9 +91,10 @@ const title = computed(() => props.world === 'kai'
   : props.hasMapHeading ? '拍攝活動' : '攝影館')
 
 const filterSummary = computed(() => {
+  const search = filterState.value.searchQuery.trim()
+  if (props.world === 'kai') return search || '搜尋作品'
   const event = filterState.value.selectedEvent || '全部事件'
   const year = filterState.value.yearFilter || '全年份'
-  const search = filterState.value.searchQuery.trim()
   return [event, year, search ? `「${search}」` : null].filter(Boolean).join(' · ')
 })
 
@@ -182,53 +156,12 @@ defineExpose({ open })
   font-size: 0.86rem;
   font-variant-numeric: tabular-nums;
 }
-.archive-controls__return {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  color: var(--museum-muted);
-  font-size: 0.82rem;
-  text-decoration: underline;
-  text-decoration-color: var(--museum-line);
-  text-underline-offset: 0.3em;
-}
-.archive-controls__return:hover { color: var(--museum-ink); text-decoration-color: currentColor; }
-.archive-controls__return:focus-visible { outline: 2px solid var(--museum-ink); outline-offset: 3px; }
-
 .archive-controls__commandbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, auto);
-  align-items: center;
-  gap: 1.25rem;
-  min-height: 3.4rem;
+  min-height: 3rem;
   padding-inline: clamp(0.5rem, 2vw, 1.5rem);
   border-block: 1px solid var(--museum-line);
   background: color-mix(in srgb, var(--museum-light) 60%, transparent);
 }
-
-.gallery-tabs__list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.gallery-tabs__link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 44px;
-  border-bottom: 1px solid transparent;
-  color: var(--museum-muted);
-  font-size: 0.9rem;
-}
-.gallery-tabs__link[aria-current] {
-  border-bottom-color: currentColor;
-  color: var(--museum-ink);
-  font-weight: 500;
-}
-.gallery-tabs__link:hover { color: var(--museum-ink); }
-.gallery-tabs__link:focus-visible { outline: 2px solid var(--museum-ink); outline-offset: -2px; }
 
 .archive-controls__disclosure {
   display: grid;
@@ -284,6 +217,7 @@ defineExpose({ open })
   border-bottom: 1px solid var(--museum-line);
   background: var(--museum-light);
 }
+.archive-controls[data-world='kai'] .archive-controls__drawer { grid-template-columns: minmax(0, 1fr); }
 
 .archive-drawer-enter-active,
 .archive-drawer-leave-active {
@@ -297,8 +231,6 @@ defineExpose({ open })
 }
 
 @media (max-width: 767px) {
-  .archive-controls__commandbar { grid-template-columns: 1fr; gap: 0; }
-  .archive-controls__disclosure { border-top: 1px solid var(--museum-line); }
   .archive-controls__drawer { grid-template-columns: 1fr; }
 }
 

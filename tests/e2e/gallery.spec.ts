@@ -24,9 +24,8 @@ test.describe('Gallery /gallery/photography', () => {
     await expect(page.locator('#event-cover-heading')).toHaveText(eventName!)
     await expect(page.getByTestId('event-cover-return-map')).toBeVisible()
 
-    // 組圖扉頁預設展開系列格；扉頁按鈕只負責快速捲到作品。
-    const seriesShortcut = page.getByRole('button', { name: /前往系列照片/ })
-    await expect(seriesShortcut).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+    await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveCount(0)
     await expect(page.locator('.contact-sheet__masonry:visible').first()).toBeVisible({ timeout: 15_000 })
   })
 
@@ -42,9 +41,8 @@ test.describe('Gallery /gallery/photography', () => {
     await expect(page.locator('#photo-statement-heading')).toHaveCount(0)
     await expect(page.locator('.em__masthead')).toHaveCount(0)
 
-    const seriesShortcut = page.getByRole('button', { name: /前往系列照片/ })
-    await expect(seriesShortcut).toBeVisible()
-    await expect(seriesShortcut).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+    await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveCount(0)
 
     const series = page.locator('.contact-sheet__masonry:visible').first()
     await expect(series).toBeVisible({ timeout: 15_000 })
@@ -58,8 +56,7 @@ test.describe('Mobile contact-sheet image reveal', () => {
   test('already loaded visible photos are not left blurred', async ({ page }) => {
     await page.goto(`gallery/photography/${encodeURIComponent('清大外拍 - 阿存')}`)
 
-    const seriesShortcut = page.getByRole('button', { name: /前往系列照片/ })
-    await expect(seriesShortcut).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
 
     const series = page.locator('.contact-sheet__masonry:visible').first()
     await expect(series).toBeVisible({ timeout: 15_000 })

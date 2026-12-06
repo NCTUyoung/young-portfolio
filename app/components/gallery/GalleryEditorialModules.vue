@@ -3,7 +3,11 @@
     <ol class="em__index">
       <li v-for="(m, mi) in modules" :key="m.eventName" class="em__card">
         <NuxtLink
-          :to="`/gallery/photography/${encodeURIComponent(m.eventName)}`"
+          :id="'photo-activity-' + encodeURIComponent(m.eventName)"
+          :to="{
+            path: `/gallery/photography/${encodeURIComponent(m.eventName)}`,
+            state: { photographyOrigin: 'activities' }
+          }"
           class="em__card-link group"
         >
           <div class="em__card-fig">

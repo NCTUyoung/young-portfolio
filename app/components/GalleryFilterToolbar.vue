@@ -43,7 +43,7 @@
     </label>
 
     <!-- 年份：純文字底線選單，展開時顯示年度與數量 -->
-    <div v-if="availableYears.length > 1" :class="variant === 'rail' ? 'flex items-center justify-between gap-3' : 'flex items-center gap-2 whitespace-nowrap'">
+    <div v-if="filterState.selectedCategory === 'photography' && availableYears.length > 1" :class="variant === 'rail' ? 'flex items-center justify-between gap-3' : 'flex items-center gap-2 whitespace-nowrap'">
       <span class="jp-section-label !text-xs !text-stone-600 dark:!text-stone-300">Year</span>
       <select
         :value="filterState.yearFilter ?? ''"

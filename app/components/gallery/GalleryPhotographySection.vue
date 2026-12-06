@@ -7,7 +7,6 @@
       <div
         v-for="(item, index) in items"
         :key="item.key"
-        :ref="el => props.registerEventRef(item.eventName || 'no-event', el)"
         :class="[
           // g1/g2：所有章節預設摺合（綜覽→深入策展模型）。上方接觸印樣綜覽已給全局視覺目次，
           // timeline 在其下作「全量章索引」，每章一條極簡現像條；展開才現像接觸印樣格。
@@ -16,11 +15,7 @@
           //   若仍 cv:auto，捲到視窗邊緣時 render 會 toggle、估高在 64px↔實高間跳，造成整條膠卷
           //   垂直抖動（PixPin 抖動病灶）。展開＝使用者正在看的內容，直接正常排版不虛擬化。
           isChapterExpanded(item) ? '' : '[content-visibility:auto] [contain-intrinsic-size:auto_64px]',
-          'scroll-mt-24',
-          'transition-colors duration-500',
-          focusedEventName === item.eventName
-            ? 'bg-stone-100/60 dark:bg-stone-800/30 -mx-4 px-4 py-2 border-l border-accent-400/40 dark:border-accent-500/40'
-            : ''
+          'scroll-mt-24'
         ]"
       >
         <GalleryTimelineItem
@@ -97,7 +92,6 @@
       <div
         v-for="(item, mIdx) in items"
         :key="item.key"
-        :ref="el => props.registerEventRef(item.eventName || 'no-event', el)"
         :class="[
           // R9：同 desktop — content-visibility:auto 只給預設摺合章（mIdx>=2），
           // 避免前 2 個展開章的高膠卷流在 fullPage 截圖被裁成空白佔位。
@@ -151,7 +145,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { ComponentPublicInstance } from 'vue'
 import type { GalleryItem, MixedPhotoItem, SeriesNarrative } from '~~/shared/types/gallery'
 import GalleryTimelineItem from '~/components/GalleryTimelineItem.vue'
 import GalleryContactSheet from '~/components/gallery/GalleryContactSheet.vue'
@@ -217,12 +210,7 @@ function getEventCaption (item: MixedPhotoItem): string | null {
   return text
 }
 
-const props = defineProps<{
-  items: MixedPhotoItem[]
-  focusedEventName: string | null
-  /** Parent keeps event DOM refs for map → scroll focus */
-  registerEventRef: (name: string | null, el: Element | ComponentPublicInstance | null) => void
-}>()
+defineProps<{ items: MixedPhotoItem[] }>()
 
 const imageViewerStore = useImageViewerStore()
 
@@ -230,15 +218,6 @@ const openImageViewer = (clickedImage: GalleryItem, images: GalleryItem[]) => {
   imageViewerStore.openImageViewer(clickedImage, images)
 }
 
-/**
- * g1：綜覽印樣點某巻 → 強制展開該 event（不 toggle，確保展開）。
- * 父層接著 scroll 到該章（透過既有 registerEventRef 蒐集的 DOM ref）。
- */
-function expandEvent (eventName: string) {
-  galleryStore.setGroupExpansion(eventName, true)
-}
-
-defineExpose({ expandEvent })
 </script>
 
 <style scoped>

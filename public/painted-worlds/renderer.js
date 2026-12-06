@@ -117,6 +117,8 @@ export function createExhibition(canvas, data, enterPainting) {
   const ray = new T.Raycaster()
   const pointer = new T.Vector2()
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const embedded = document.documentElement.dataset.embed === '1'
+  const portraitRoomAspect = .75
   let pending = null
   let pendingHangings = null
   let hallHangings = null
@@ -156,8 +158,16 @@ export function createExhibition(canvas, data, enterPainting) {
     displayCamera.quaternion.copy(camera.quaternion)
     displayCamera.fov = camera.fov
     displayCamera.aspect = camera.aspect
-    displayCamera.projectionMatrix.copy(camera.projectionMatrix)
-    displayCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
+    if (embedded && world !== 'hall' && camera.aspect < portraitRoomAspect) {
+      // Keep some of the authored horizontal framing when a full-height canvas gets narrow.
+      const halfFov = T.MathUtils.degToRad(camera.fov / 2)
+      const halfFittedFov = Math.atan(Math.tan(halfFov) * portraitRoomAspect / camera.aspect)
+      displayCamera.fov = Math.min(105, T.MathUtils.radToDeg(2 * halfFittedFov))
+      displayCamera.updateProjectionMatrix()
+    } else {
+      displayCamera.projectionMatrix.copy(camera.projectionMatrix)
+      displayCamera.projectionMatrixInverse.copy(camera.projectionMatrixInverse)
+    }
     sightline.subVectors(camera.position, orbit.target)
     const distance = sightline.length()
     if (distance > 0) sightline.divideScalar(distance)

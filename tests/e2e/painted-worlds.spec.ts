@@ -82,6 +82,97 @@ test('the homepage dialog opens both rooms and their original artworks without l
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(homeScroll)
 })
 
+test('the in-page painted world fills the viewport and fullscreen remains user controlled', async ({ page }) => {
+  await page.goto('./')
+  await waitForSiteHydration(page)
+  const opener = page.getByRole('link', { name: '逛 3D 迴廊', exact: true })
+  await opener.click()
+  const dialog = page.locator('dialog[data-painted-world-dialog]')
+  await expect(dialog).toBeVisible()
+
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    expect(await dialog.evaluate(element => {
+      const bounds = element.getBoundingClientRect()
+      return [bounds.left, bounds.top, bounds.width - innerWidth, bounds.height - innerHeight]
+        .every(offset => Math.abs(offset) < 2)
+    })).toBe(true)
+  }
+
+  expect(await page.evaluate(() => document.fullscreenElement)).toBeNull()
+  const enter = dialog.getByRole('button', { name: '進入全螢幕' })
+  if (await enter.isVisible()) {
+    await enter.click()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('world-panel'))).toBe(true)
+    await page.keyboard.press('Escape')
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull()
+    await expect(dialog).toBeVisible()
+
+    await enter.click()
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+    await dialog.getByRole('button', { name: '離開全螢幕' }).click()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull()
+  }
+
+  await dialog.getByRole('button', { name: '離開畫界' }).click()
+  await expect(dialog).toBeHidden()
+  await expect(opener).toBeFocused()
+})
+
+test('the embedded orchard scene fills its frame at desktop, narrow, and native fullscreen sizes', async ({ page }) => {
+  test.setTimeout(90_000)
+  await page.goto('./')
+  await waitForSiteHydration(page)
+  await page.getByRole('link', { name: '逛 3D 迴廊', exact: true }).click()
+  const { dialog, frame } = await expectPaintedWorldDialog(page, '畫界迴廊')
+  await frame.locator('[data-door="orchard"]').click()
+  await expect(frame.locator('body')).toHaveAttribute('data-world', 'orchard')
+  await expect(frame.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
+
+  async function expectSceneFillsFrame() {
+    await expect.poll(() => dialog.locator('iframe[title="畫界展間"]').evaluate(iframe => {
+      const bounds = iframe.getBoundingClientRect()
+      return Math.max(...[
+        bounds.left, bounds.top, bounds.right - innerWidth, bounds.bottom - innerHeight
+      ].map(Math.abs))
+    })).toBeLessThanOrEqual(2)
+    await expect.poll(() => frame.locator('#scene').evaluate(scene => {
+      const bounds = scene.getBoundingClientRect()
+      const body = scene.ownerDocument.body
+      const surface = body.dataset.mode === 'stills'
+        ? scene.querySelector('.still img')
+        : scene.querySelector('canvas')
+      if (!surface) return Number.POSITIVE_INFINITY
+      const image = surface.getBoundingClientRect()
+      return Math.max(...[
+        bounds.left, bounds.top, bounds.right - innerWidth, bounds.bottom - innerHeight,
+        image.left - bounds.left, image.top - bounds.top,
+        image.width - bounds.width, image.height - bounds.height
+      ].map(Math.abs))
+    })).toBeLessThanOrEqual(2)
+    await expect(frame.getByRole('heading', { name: '柑橘樹下', exact: true })).toBeVisible()
+    await expect(frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')).toHaveCount(3)
+  }
+
+  for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    await expectSceneFillsFrame()
+  }
+
+  const stations = frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')
+  await stations.nth(1).click()
+  await expect(stations.nth(1)).toHaveAttribute('aria-pressed', 'true')
+
+  const enter = dialog.getByRole('button', { name: '進入全螢幕' })
+  if (await enter.isVisible()) {
+    await enter.click()
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true)
+    await expectSceneFillsFrame()
+    await dialog.getByRole('button', { name: '離開全螢幕' }).click()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull()
+  }
+})
+
 test('modifier click on the legacy exhibition link opens the original standalone room', async ({ page, context }) => {
   await page.goto('exhibition/light/#painting')
   await waitForSiteHydration(page)

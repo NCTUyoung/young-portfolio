@@ -234,11 +234,16 @@ export const useGalleryStore = defineStore('gallery', () => {
     )
   )
 
+  // Painting years are rooms in the URL. The date filter belongs to photography.
+  const activeYearFilter = computed(() =>
+    filterState.value.selectedCategory === 'photography' ? filterState.value.yearFilter : null
+  )
+
   const filteredItems = computed(() =>
     applySearchAndYearFilter(
       currentWorks.value,
       filterState.value.searchQuery,
-      filterState.value.yearFilter
+      activeYearFilter.value
     )
   )
 
@@ -266,7 +271,7 @@ export const useGalleryStore = defineStore('gallery', () => {
     buildAvailableEvents(filterState.value, digitalWorks.value, photographyWorks.value)
   )
 
-  const availableYears = computed(() => buildAvailableYears(allWorks.value))
+  const availableYears = computed(() => buildAvailableYears(photographyWorks.value))
 
   const categoryStats = computed(() => {
     const allWorksLength = digitalWorks.value.length + photographyWorks.value.length
@@ -427,6 +432,7 @@ export const useGalleryStore = defineStore('gallery', () => {
     expandedGroups,
     isLoading,
     filterState,
+    activeYearFilter,
     galleryDataReady,
 
     allWorks,

@@ -21,7 +21,7 @@ export function useGalleryImageRoute () {
   const routeMounted = ref(false)
   onMounted(() => { routeMounted.value = true })
 
-  const { allWorks, photographyWorks, digitalWorks, isLoading, galleryDataReady, filterState } = storeToRefs(galleryStore)
+  const { allWorks, photographyWorks, digitalWorks, isLoading, galleryDataReady, filterState, activeYearFilter } = storeToRefs(galleryStore)
   const { isOpen: viewerOpen, currentViewerImage } = storeToRefs(imageViewerStore)
 
   /** 根據路徑 `/gallery/<cat>/<event>` 決定 viewer 導覽清單（智慧 scope） */
@@ -79,7 +79,7 @@ export function useGalleryImageRoute () {
       // 若 scope 是事件集合卻不包含該圖（？image 不屬於此 event），退回 allWorks
       let list = scope.some(w => w.id === id) ? scope : allWorks.value
       if (route.params.event && list === scope) {
-        const visible = applySearchAndYearFilter(scope, filterState.value.searchQuery, filterState.value.yearFilter)
+        const visible = applySearchAndYearFilter(scope, filterState.value.searchQuery, activeYearFilter.value)
           .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
         if (visible.some(image => image.id === id)) {
           list = visible

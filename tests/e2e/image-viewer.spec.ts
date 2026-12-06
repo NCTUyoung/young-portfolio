@@ -14,12 +14,8 @@ const EVENT_PATH = 'gallery/photography/Annber%20%E5%A4%96%E6%8B%8D'
 async function openEventSeries (page: Page) {
   await page.goto(EVENT_PATH, { waitUntil: 'domcontentloaded' })
   await expect(page.locator('#event-cover-heading')).toHaveText('Annber 外拍')
-  const seriesShortcut = page.getByRole('button', { name: /前往系列照片/ })
-  await expect(seriesShortcut).toBeVisible()
-  await expect(seriesShortcut).toHaveAttribute('aria-expanded', 'true')
-  // The server renders the expanded series before Vue has attached its click handlers.
-  // Wait for the cover's onMounted marker so subsequent forced cell clicks are interactive.
-  await expect(seriesShortcut).toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 })
+  // The server renders the series before Vue attaches its click handlers.
+  await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 15_000 })
   await expect(page.locator('.contact-sheet__masonry:visible').first()).toBeVisible({ timeout: 15_000 })
 }
 

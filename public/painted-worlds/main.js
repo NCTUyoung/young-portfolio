@@ -171,7 +171,11 @@ async function mount() {
       roomTitle.textContent = title
       document.title = title + '｜Young Portfolio'
     }
+    const previousWorld = document.body.dataset.world
     document.body.dataset.world = room
+    if (isEmbedded && (previousWorld === 'hall') !== hall) {
+      window.parent.postMessage({ type: 'painted-world:room', open: !hall }, location.origin)
+    }
     document.body.dataset.mode = live ? 'webgl' : 'stills'
     document.body.dataset.stop = String(station)
     $('#sculpture').hidden = !hall

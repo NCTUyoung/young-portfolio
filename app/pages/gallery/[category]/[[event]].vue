@@ -3,7 +3,7 @@
     class="gallery-world min-h-screen"
     :data-world="worldId"
   >
-    <!-- Fresh Dynamic pilot：同一個 Archive Controls 負責世界識別、分類與篩選狀態。 -->
+    <!-- The archive controls provide the hall heading and filters. -->
     <div
       v-if="currentCategory !== 'photography'"
       id="gallery-hall-heading"
@@ -19,13 +19,28 @@
       />
     </div>
 
-    <!--
-      Sticky mini bar：控制區離開可視區後，收束為一行摘要。
-      桌機保留完整頁面呼吸；mini bar 只在 mobile/tablet 顯示。
-    -->
+    <div
+      v-if="currentCategory === 'digital' && availableEvents.length"
+      class="hall-content hall-years"
+    >
+      <nav id="gallery-year-index" class="hall-years__links" aria-label="按年代看繪畫">
+        <NuxtLink to="/gallery/digital" :aria-current="filterState.selectedEvent ? undefined : 'page'">全部</NuxtLink>
+        <NuxtLink
+          v-for="year in availableEvents"
+          :key="year.name"
+          :to="paintingYearPath(year.name)"
+          :aria-current="filterState.selectedEvent === year.name ? 'page' : undefined"
+          data-testid="gallery-year-entry"
+        >
+          {{ paintingYearLabel(year.name) }}
+        </NuxtLink>
+      </nav>
+    </div>
+
+    <!-- Keep photography filters reachable when browsing the activity list on narrow screens. -->
     <transition name="mini-bar-fade">
       <div
-        v-if="showControlMiniBar"
+        v-if="currentCategory === 'photography' && showControlMiniBar"
         class="lg:hidden pointer-events-none fixed inset-x-0 z-[1090] top-[calc(env(safe-area-inset-top,0px)+4rem)]"
         data-testid="gallery-filter-mini-bar"
       >
@@ -89,10 +104,7 @@
       >
         <div class="photo-map-entry__caption">
           <h1 class="jp-section-title">攝影館</h1>
-          <nav class="photo-map-entry__browse" aria-label="攝影館瀏覽方式">
-            <a class="hall-link" href="#gallery-footsteps" aria-current="location">依地點</a>
-            <a class="hall-link" href="#gallery-activities">依活動</a>
-          </nav>
+          <a class="hall-link" href="#gallery-activities">依活動</a>
         </div>
         <div class="photo-map-entry__description">
           <h2 id="photo-map-heading" class="font-jp" tabindex="-1">踏跡</h2>
@@ -118,8 +130,7 @@
         ref="controlsSectionRef"
       >
         <nav v-if="eventLocations.length" class="photo-map-entry__browse" aria-label="拍攝活動瀏覽方式">
-          <a class="hall-link" href="#gallery-footsteps">依地點</a>
-          <a class="hall-link" href="#gallery-activities" aria-current="location">依活動</a>
+          <a ref="mapBrowseLink" class="hall-link" href="#gallery-footsteps">依地點</a>
         </nav>
         <GalleryArchiveControls
           ref="archiveControlsRef"
@@ -164,41 +175,27 @@
           />
         </div>
 
-        <!-- 攝影作品 - 保持原有的日式佈局 -->
         <div v-else-if="currentCategory === 'photography'">
-          <GalleryEventCover
-            v-if="filterState.selectedEvent && currentEventGroup"
-            :group="currentEventGroup"
-            :series-expanded="isEventSeriesExpanded"
-            :active-image-id="imageViewerStore.isOpen ? imageViewerStore.currentViewerImage?.id : undefined"
-            @image-open="image => openImageViewer(image, currentEventGroup?.images || [])"
-            @expand="scrollToEventTimeline"
-          />
-
-          <div v-if="filterState.selectedEvent && hasActiveSecondaryFilter && currentEventGroup" class="event-filter-summary">
-            <p>目前顯示篩選後的照片<span v-if="filterState.searchQuery"> · {{ filterState.searchQuery }}</span><span v-if="filterState.yearFilter"> · {{ filterState.yearFilter }}</span></p>
-            <button type="button" @click="galleryStore.resetSecondaryFilters()">顯示完整組圖</button>
-          </div>
-
-          <!-- The map and activity directory stay available on the photography overview. -->
-          <GalleryEditorialModules v-if="!filterState.selectedEvent" :items="photographyEventItems" />
-
-          <!-- The complete series remains available below the selection table. -->
-          <div
-            v-if="filterState.selectedEvent"
-            id="event-photo-series"
-            ref="eventTimelineRef"
-            class="scroll-mt-24"
-            :hidden="!isEventSeriesExpanded"
-          >
-            <GalleryPhotographySection
-              v-if="isEventSeriesExpanded"
-              ref="photographySectionRef"
-              :items="photographyEventItems"
-              :focused-event-name="focusedEventName"
-              :register-event-ref="setEventRef"
+          <template v-if="currentEventGroup">
+            <GalleryEventCover
+              :group="currentEventGroup"
+              :active-image-id="imageViewerStore.isOpen ? imageViewerStore.currentViewerImage?.id : undefined"
+              :return-href="photographyReturnHref"
+              :return-label="photographyReturn.label"
+              @image-open="image => openImageViewer(image, currentEventGroup?.images || [])"
+              @return="returnFromPhotographyEvent"
             />
-          </div>
+
+            <div v-if="hasActiveSecondaryFilter" class="event-filter-summary">
+              <p>目前顯示篩選後的照片<span v-if="filterState.searchQuery"> · {{ filterState.searchQuery }}</span><span v-if="filterState.yearFilter"> · {{ filterState.yearFilter }}</span></p>
+              <button type="button" @click="galleryStore.resetSecondaryFilters()">顯示完整組圖</button>
+            </div>
+
+            <div id="event-photo-series" class="scroll-mt-24">
+              <GalleryPhotographySection :items="photographyEventItems" />
+            </div>
+          </template>
+          <GalleryEditorialModules v-else-if="!filterState.selectedEvent" :items="photographyEventItems" />
         </div>
 
         <!--
@@ -210,22 +207,22 @@
       </transition>
     </div>
 
-    <nav v-if="!isGalleryLoading && !galleryLoadFailed" class="hall-content hall-exit" aria-label="館藏動線">
-      <NuxtLink
-        v-if="filterState.selectedEvent"
-        :to="`/gallery/${currentCategory}`"
-        replace
+    <nav
+      v-if="!isGalleryLoading && !galleryLoadFailed && (currentCategory === 'photography' || !filterState.selectedEvent)"
+      class="hall-content hall-exit"
+      aria-label="館藏動線"
+    >
+      <a
+        v-if="filterState.selectedEvent && currentCategory === 'photography'"
+        :href="photographyReturnHref"
         class="hall-link"
+        @click="returnFromPhotographyEvent"
       >
         <Icon name="lucide:arrow-left" aria-hidden="true" />
-        {{ currentCategory === 'photography' ? '回踏跡地圖' : '回繪畫館' }}
-      </NuxtLink>
+        {{ photographyReturn.label }}
+      </a>
       <NuxtLink v-else to="/gallery" class="hall-link">
         <Icon name="lucide:arrow-left" aria-hidden="true" /> 回館藏
-      </NuxtLink>
-      <NuxtLink :to="currentCategory === 'photography' ? '/gallery/digital' : '/gallery/photography'" class="hall-link">
-        {{ currentCategory === 'photography' ? '前往繪畫館' : '前往攝影館' }}
-        <Icon name="lucide:arrow-right" aria-hidden="true" />
       </NuxtLink>
     </nav>
     <!-- 圖片檢視器 -->
@@ -245,7 +242,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount, watch, computed, ref, nextTick, defineAsyncComponent, type ComponentPublicInstance } from 'vue'
+import { onMounted, onBeforeUnmount, watch, computed, ref, defineAsyncComponent } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useGalleryStore } from '~/stores/gallery'
 import { fetchDigitalWorks, fetchPhotographyWorks } from '~/stores/galleryLoaders'
@@ -275,22 +272,24 @@ import ImageViewer from '~/components/ImageViewer.vue'
 definePageMeta({ key: route => route.params.event ? route.path.replace(/\/$/, '') : 'gallery-overview' })
 
 const loadGalleryAtelierTimeline = () => import('~/components/gallery/GalleryAtelierTimeline.vue')
-const loadGalleryPhotographySection = () => import('~/components/gallery/GalleryPhotographySection.vue')
 const loadGalleryEventCover = () => import('~/components/gallery/GalleryEventCover.vue')
+const loadGalleryPhotographySection = () => import('~/components/gallery/GalleryPhotographySection.vue')
 const GalleryAtelierTimeline = defineAsyncComponent(loadGalleryAtelierTimeline)
-const GalleryPhotographySection = defineAsyncComponent(loadGalleryPhotographySection)
 const GalleryEventCover = defineAsyncComponent(loadGalleryEventCover)
+const GalleryPhotographySection = defineAsyncComponent(loadGalleryPhotographySection)
 
 // ===== Store 和 Composables =====
 const galleryStore = useGalleryStore()
 const {
   mixedPhotoItems,
   eventLocations,
+  availableEvents,
   isLoading,
   allWorks,
   digitalError,
   photographyError,
   filterState,
+  activeYearFilter,
   digitalWorks,
   photographyWorks,
   galleryDataReady,
@@ -325,6 +324,43 @@ const restoredPhotoMapView = computed(() => {
 })
 const router = useRouter()
 const route = useRoute()
+const nuxtApp = useNuxtApp()
+const photographyHistoryReady = ref(false)
+
+const photographyReturn = computed(() => {
+  if (photographyHistoryReady.value) {
+    const { back, photographyOrigin } = router.options.history.state
+    if (typeof back === 'string' && /^\/gallery\/photography\/?(?:[?#]|$)/.test(back)) {
+      if (photographyOrigin === 'map' || photographyOrigin === 'activities') {
+        return { to: back, label: photographyOrigin === 'map' ? '返回地圖' : '返回拍攝活動', origin: photographyOrigin }
+      }
+    }
+  }
+  return { to: '/gallery/photography#gallery-activities', label: '返回拍攝活動', origin: null }
+})
+const photographyReturnHref = computed(() => router.resolve(photographyReturn.value.to).href)
+
+function returnFromPhotographyEvent (event: MouseEvent) {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  const { to, origin } = photographyReturn.value
+  const eventName = filterState.value.selectedEvent
+  if (origin !== 'map' && eventName) {
+    nuxtApp.hooks.hookOnce('page:loading:end', async () => {
+      // Nuxt's scroll restoration waits for the same transition.
+      await nuxtApp['~transitionPromise']
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (router.currentRoute.value.fullPath !== to) return
+        const card = document.getElementById('photo-activity-' + encodeURIComponent(eventName))
+        card?.focus({ preventScroll: true })
+        card?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+      }))
+    })
+  }
+
+  if (origin) router.back()
+  else void router.replace(to)
+}
 
 let galleryPayloadReusesStore = false
 const { data: galleryPayload, pending: galleryPending, error: galleryPayloadError, refresh: refreshGalleryPayload } = await useAsyncData('gallery-works', async () => {
@@ -386,6 +422,7 @@ const controlsSectionRef = ref<HTMLElement | null>(null)
 const archiveControlsRef = ref<{ open: () => Promise<void> } | null>(null)
 const archiveControlsOpen = ref(false)
 const mapSectionRef = ref<HTMLElement | null>(null)
+const mapBrowseLink = ref<HTMLAnchorElement | null>(null)
 const showBackToMap = ref(false)
 const showControlMiniBar = ref(false)
 /**
@@ -396,6 +433,7 @@ const showControlMiniBar = ref(false)
 const mapShouldMount = ref(false)
 
 onMounted(() => {
+  photographyHistoryReady.value = true
   // Nuxt may resolve the gallery in a detached Suspense tree during navigation.
   watch([() => router.currentRoute.value.hash, controlsSectionRef, mapSectionRef], ([hash, activities, map]) => {
     if (router.currentRoute.value.query.image !== undefined) return
@@ -410,6 +448,8 @@ onMounted(() => {
 // ===== 計算屬性 =====
 // 當前選擇的類別
 const currentCategory = computed(() => filterState.value.selectedCategory)
+const paintingYearLabel = (name: string) => name.match(/(\d{4})/)?.[1] || name
+const paintingYearPath = (name: string) => '/gallery/digital/' + encodeURIComponent(name)
 
 /**
  * R1（galleryWorlds）：世界身分 — 繪=kai / 影=kage。
@@ -446,7 +486,7 @@ const digitalArtItems = computed(() => {
 })
 
 const hasActiveSecondaryFilter = computed(() =>
-  Boolean(filterState.value.searchQuery || filterState.value.yearFilter)
+  Boolean(filterState.value.searchQuery || activeYearFilter.value)
 )
 
 const noFilteredResults = computed(() => {
@@ -479,7 +519,7 @@ const atelierYearGroups = computed<AtelierYearGroup[]>(() => {
       const sn = (img as { seriesNarrative?: { strongest_line?: string } }).seriesNarrative
       groups.set(name, {
         eventName: name,
-        year: name.match(/(\d{4})/)?.[1] || name,
+        year: paintingYearLabel(name),
         images: [],
         strongestLine: sn?.strongest_line || null
       })
@@ -513,49 +553,6 @@ const currentEventGroup = computed(() => {
   return photographyEventItems.value.find(g => g.eventName === filterState.value.selectedEvent) ?? null
 })
 
-const eventTimelineRef = ref<HTMLDivElement | null>(null)
-const photographySectionRef = ref<{ expandEvent: (name: string) => void } | null>(null)
-const isEventSeriesExpanded = ref(true)
-
-watch(() => filterState.value.selectedEvent, () => {
-  isEventSeriesExpanded.value = true
-})
-
-/** The cover's expand action reveals the series, then scrolls to it. */
-const scrollToEventTimeline = async () => {
-  isEventSeriesExpanded.value = true
-  await nextTick()
-  if (!eventTimelineRef.value) return
-  const prefersReducedMotion = typeof window !== 'undefined'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  eventTimelineRef.value.scrollIntoView({
-    behavior: prefersReducedMotion ? 'auto' : 'smooth',
-    block: 'start'
-  })
-}
-
-// 地圖點擊 → 導覽到下方事件區塊
-const eventRefs = ref<Record<string, HTMLElement | null>>({})
-const focusedEventName = ref<string | null>(null)
-let focusTimer: number | null = null
-
-const setEventRef = (name: string | null, el: Element | ComponentPublicInstance | null) => {
-  if (!name) return
-  if (!el) {
-    eventRefs.value[name] = null
-    return
-  }
-  const target = ('$el' in el ? (el.$el as HTMLElement) : (el as HTMLElement))
-  if (typeof window !== 'undefined') {
-    if (typeof target.checkVisibility === 'function') {
-      if (!target.checkVisibility()) return
-    } else if (target.getClientRects().length === 0) {
-      return
-    }
-  }
-  eventRefs.value[name] = target
-}
-
 const savePhotoMapView = (view: { center: [number, number], zoom: number, allLocations?: boolean }) => {
   photoMapView.value.center = view.center
   photoMapView.value.zoom = view.zoom
@@ -564,17 +561,15 @@ const savePhotoMapView = (view: { center: [number, number], zoom: number, allLoc
 
 const handleFocusEvent = (eventName: string) => {
   photoMapView.value.focusedEventName = eventName
-  void router.push({ path: `/gallery/photography/${encodeURIComponent(eventName)}` })
+  void router.push({
+    path: `/gallery/photography/${encodeURIComponent(eventName)}`,
+    state: { photographyOrigin: 'map' }
+  })
 }
 
 const handleScroll = () => {
-  if (mapSectionRef.value) {
-    const mapBottom = mapSectionRef.value.getBoundingClientRect().bottom
-    const threshold = 80
-    showBackToMap.value = mapBottom < threshold
-  } else {
-    showBackToMap.value = false
-  }
+  const mapLinkBottom = mapBrowseLink.value?.getBoundingClientRect().bottom
+  showBackToMap.value = mapLinkBottom !== undefined && mapLinkBottom < 80
 
   // 控制區 sticky mini bar（hysteresis：避免臨界點閃爍）
   if (!controlsSectionRef.value || isGalleryLoading.value || galleryLoadFailed.value) {
@@ -589,22 +584,6 @@ const handleScroll = () => {
   } else if (showControlMiniBar.value && controlsBottom > expandThreshold) {
     showControlMiniBar.value = false
   }
-}
-
-/** 地圖區是否已貼在導覽列下方；區塊高於視窗時只檢查頂緣對齊（避免矮螢幕誤判） */
-const isMapComfortablyVisible = () => {
-  const el = mapSectionRef.value
-  if (!el) return true
-  const r = el.getBoundingClientRect()
-  const vh = window.innerHeight
-  const navReserve = 88
-  if (r.top > navReserve + 56) return false
-  if (r.top < 52) return false
-  if (r.height >= vh - navReserve - 24) {
-    return r.top >= navReserve - 16 && r.top <= navReserve + 48
-  }
-  if (r.bottom > vh - 10) return false
-  return true
 }
 
 const scrollToMap = () => {
@@ -632,42 +611,6 @@ const openImageViewer = (clickedImage: GalleryItem, images: GalleryItem[]) => {
 }
 
 // ===== 監聽器 =====
-/**
- * 篩選某一事件時：
- * - 地圖 flyTo 由 EventMap 處理
- * - 僅當「首次選取事件」且「使用者目前看不到地圖」才 scrollToMap，
- *   避免在地圖下方繼續切換事件時每次都被捲回頂端
- */
-const hasScrolledOnEventSelection = ref(false)
-watch(
-  () => filterState.value.selectedEvent,
-  async (name, prev) => {
-    if (currentCategory.value !== 'photography') return
-    if (!name) {
-      hasScrolledOnEventSelection.value = false
-      return
-    }
-    await nextTick()
-    await nextTick()
-
-    if (focusTimer !== null) {
-      window.clearTimeout(focusTimer)
-      focusTimer = null
-    }
-    focusedEventName.value = name
-    focusTimer = window.setTimeout(() => {
-      focusedEventName.value = null
-      focusTimer = null
-    }, 1200)
-
-    const isFirstSelection = prev === null || prev === undefined
-    if (isFirstSelection && !isMapComfortablyVisible()) {
-      scrollToMap()
-      hasScrolledOnEventSelection.value = true
-    }
-  }
-)
-
 watch([digitalError, photographyError], ([digitalErr, photoErr]) => {
   if (digitalErr) {
     toast.error('載入數位作品失敗', '請檢查網路連線或稍後再試')
@@ -685,11 +628,8 @@ onMounted(async () => {
     (isPhotographyOverview) => {
       if (!isPhotographyOverview || mapShouldMount.value) return
       mapShouldMount.value = true
-      void Promise.all([
-        loadGalleryEventCover(),
-        loadGalleryPhotographySection()
-      ]).catch((error) => {
-        console.warn('Unable to preload photography event components', error)
+      void Promise.all([loadGalleryEventCover(), loadGalleryPhotographySection()]).catch((error) => {
+        console.warn('Unable to preload photography event page', error)
       })
     },
     { immediate: true }
@@ -832,6 +772,46 @@ useHead({
   margin-inline: auto;
   padding-inline: clamp(1rem, 5vw, 4rem);
 }
+.hall-years {
+  position: sticky;
+  top: calc(4rem + 1px + env(safe-area-inset-top, 0px));
+  z-index: 1080;
+  background: var(--museum-paper);
+}
+.hall-years__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  border-block: 1px solid var(--museum-line);
+  scroll-margin-top: 0.5rem;
+}
+.hall-years__links a {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding-inline: 0.4rem;
+  border-bottom: 1px solid transparent;
+  color: var(--museum-muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.hall-years__links a:hover,
+.hall-years__links a[aria-current='page'] {
+  border-bottom-color: var(--museum-mark);
+  color: var(--museum-ink);
+}
+.hall-years__links a[aria-current='page'] { font-weight: 600; }
+
+@media (max-width: 639px) {
+  .hall-years__links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .hall-years__links a { min-width: 0; }
+}
+
 .hall-link {
   display: inline-flex;
   align-items: center;
@@ -849,7 +829,6 @@ useHead({
 .hall-exit {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   gap: 0.25rem 1rem;
   padding-block: 2rem clamp(3rem, 7vw, 6rem);
   margin-top: clamp(2rem, 4vw, 3rem);
@@ -903,11 +882,6 @@ useHead({
 }
 .photo-map-entry__browse { display: flex; gap: clamp(0.65rem, 3vw, 1.25rem); }
 .photo-map-entry__browse .hall-link { min-width: 44px; justify-content: center; white-space: nowrap; }
-.photo-map-entry__browse [aria-current='location'] {
-  font-weight: 600;
-  text-decoration-color: currentColor;
-  text-decoration-thickness: 2px;
-}
 .photo-map-entry__map {
   padding: clamp(0.25rem, 0.7vw, 0.55rem);
   background: var(--museum-cool);

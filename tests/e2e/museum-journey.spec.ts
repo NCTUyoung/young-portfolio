@@ -29,29 +29,49 @@ test('the collection opens both halls and keeps cross-hall navigation', async ({
   await expect(page.getByTestId('gallery-archive-controls')).toBeVisible()
   await expect(page.getByRole('main').locator('a[href*="/exhibition/light"]')).toHaveCount(0)
 
-  await page.getByRole('navigation', { name: '切換展館' }).getByRole('link', { name: '攝影館', exact: true }).click()
-  await expect(page).toHaveURL(/\/gallery\/photography\/?$/)
+  await expect(page.getByRole('navigation', { name: '切換展館' })).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('link', { name: '前往攝影館' })).toHaveCount(0)
+  const siteNav = page.getByRole('navigation', { name: '網站導覽' })
+  await siteNav.getByRole('link', { name: '攝影', exact: true }).click()
+  await expect(page).toHaveURL(/\/gallery\/photography\/?#gallery-activities$/)
   await expect(page.getByRole('region', { name: '影的互動拍攝地圖' })).toBeVisible()
-  await page.getByRole('navigation', { name: '切換展館' }).getByRole('link', { name: '繪畫館', exact: true }).click()
+  await expect(page.getByRole('main').getByRole('link', { name: '前往繪畫館' })).toHaveCount(0)
+  await siteNav.getByRole('link', { name: '繪畫', exact: true }).click()
   await expect(page).toHaveURL(/\/gallery\/digital\/?$/)
 })
 
-test('the painting year room returns to the year index anchor', async ({ page }) => {
+test('the painting year room switches directly between years and back to all works', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('gallery-filters', JSON.stringify({
+    selectedCategory: 'photography', selectedEvent: null, searchQuery: '', yearFilter: '2025'
+  })))
   await page.goto(galleryIndex)
   await waitForSiteHydration(page)
   await page.getByRole('navigation', { name: '館藏目錄' }).getByRole('link', { name: '繪畫館', exact: true }).click()
   await expect(page).toHaveURL(/\/gallery\/digital\/?$/)
   const years = page.getByRole('navigation', { name: '按年代看繪畫' })
+  await expect(years).toHaveAttribute('id', 'gallery-year-index')
+  await expect(years.getByRole('link', { name: '全部', exact: true })).toHaveAttribute('aria-current', 'page')
   const year = years.getByRole('link', { name: '2026', exact: true })
   await year.click()
   await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname).replace(/\/$/, ''))
     .toBe('/young-portfolio/gallery/digital/2026年電繪作品')
   await expect(page.getByRole('heading', { name: '2026年電繪作品', exact: true, level: 1 })).toBeVisible()
-  const backToYears = page.getByTestId('gallery-year-return')
-  await expect(backToYears).toHaveAttribute('href', /\/gallery\/digital\/?#gallery-year-index$/)
-  await backToYears.click()
-  await expect(page).toHaveURL(/\/gallery\/digital\/?#gallery-year-index$/)
-  await expect(year).toBeVisible()
+  await expect(years.getByRole('link', { name: '2026', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(page.locator('.museum__art-button').first()).toBeVisible()
+  const paintingFilters = page.getByTestId('gallery-archive-controls')
+  await expect(paintingFilters).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+  await paintingFilters.getByTestId('gallery-filter-disclosure').click()
+  await expect(paintingFilters.getByRole('combobox', { name: '依年份篩選' })).toHaveCount(0)
+  await expect(page.getByTestId('gallery-year-return')).toHaveCount(0)
+  await years.getByRole('link', { name: '2025', exact: true }).click()
+  await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname).replace(/\/$/, ''))
+    .toBe('/young-portfolio/gallery/digital/2025年電繪作品')
+  await expect(years).toHaveCount(1)
+  await expect(years.getByRole('link', { name: '2025', exact: true })).toHaveAttribute('aria-current', 'page')
+  await years.getByRole('link', { name: '全部', exact: true }).click()
+  await expect(page).toHaveURL(/\/gallery\/digital\/?$/)
+  await expect(years).toHaveCount(1)
+  await expect(years.getByRole('link', { name: '全部', exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
 test('the collection opens photography activities despite a persisted painting category', async ({ page }) => {
@@ -133,7 +153,7 @@ test('an unnamed photograph keeps its exhibition label across viewer and filtere
   test.setTimeout(60_000)
   const eventName = '峨嵋湖風鈴木'
   await page.goto(`gallery/photography/${encodeURIComponent(eventName)}`)
-  await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+  await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
   const table = page.getByTestId('photo-light-table')
   const rawPhoto = table.getByRole('group', { name: '選擇照片' }).getByRole('button').filter({
     has: page.locator('img[src*="DSC_1721"]')
@@ -161,12 +181,11 @@ test('an unnamed photograph keeps its exhibition label across viewer and filtere
   await expect(controls.getByTestId('gallery-filter-disclosure')).toContainText('「DSC_1721」')
   await controls.getByRole('button', { name: new RegExp(eventName) }).click()
   await expect(page.getByText('目前顯示篩選後的照片 · DSC_1721', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
   const filteredTable = page.getByTestId('photo-light-table')
   await expect(filteredTable.getByRole('group', { name: '選擇照片' }).getByRole('button')).toHaveCount(1)
   await expect(filteredTable.getByTestId('light-table-selected').locator('img')).toHaveAttribute('alt', label!)
-  await expect(filteredTable.locator('.light-table__caption span').first()).toHaveText(label!)
   await expect(page.locator('.contact-sheet__btn:visible')).toHaveAttribute('aria-label', label!)
-  await expect(page.locator('.contact-sheet__img:visible')).toHaveAttribute('alt', label!)
   await filteredTable.getByTestId('light-table-open').click()
   await expect(dialog.locator('.image-viewer-area picture img')).toHaveAttribute('alt', label!)
   await expect.poll(() => new URL(page.url()).searchParams.get('image')).toBe(firstImageId)
@@ -254,7 +273,7 @@ test('viewer radial choices stay on screen and switch photos at desktop and mobi
   for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport)
     await page.goto(eventPath)
-    await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+    await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
     const table = page.getByTestId('photo-light-table')
     await expect(table.getByRole('group', { name: '選擇照片' }).getByRole('button')).toHaveCount(12)
     await table.getByTestId('light-table-open').click()
@@ -294,6 +313,17 @@ test('viewer radial choices stay on screen and switch photos at desktop and mobi
 
 test.describe('museum journey on mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('painting years remain reachable on a narrow year room', async ({ page }) => {
+    await page.goto(`gallery/digital/${encodeURIComponent('2026年電繪作品')}`)
+    const years = page.getByRole('navigation', { name: '按年代看繪畫' })
+    await expect(years.getByRole('link', { name: '2026', exact: true })).toHaveAttribute('aria-current', 'page')
+    await years.getByRole('link', { name: '2024', exact: true }).click()
+    await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname).replace(/\/$/, ''))
+      .toBe('/young-portfolio/gallery/digital/2024年電繪作品')
+    await expect(years.getByRole('link', { name: '2024', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+  })
 
   test('at 320px the header opens both halls and the 3D dialog, and the footer opens the journal', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 })

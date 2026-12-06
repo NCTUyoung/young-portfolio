@@ -4,10 +4,17 @@
     data-painted-world-dialog
     class="painted-world-dialog"
     aria-label="畫界迴廊"
+    @cancel="onCancel"
     @close="onClose"
   >
-    <div class="world-panel">
+    <div ref="panel" class="world-panel" :data-room-open="roomOpen">
       <div class="world-toolbar">
+        <button
+          v-if="fullscreenSupported"
+          type="button"
+          :aria-pressed="isFullscreen"
+          @click="toggleFullscreen"
+        >{{ isFullscreen ? '離開全螢幕' : '進入全螢幕' }}</button>
         <button type="button" autofocus @click="dialog?.close()">離開畫界</button>
       </div>
       <iframe v-if="frameURL" :key="frameSession" ref="frame" :src="frameURL" title="畫界展間" />
@@ -19,9 +26,13 @@
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const panel = useTemplateRef<HTMLDivElement>('panel')
 const frame = useTemplateRef<HTMLIFrameElement>('frame')
 const frameURL = ref('')
 const frameSession = ref(0)
+const fullscreenSupported = ref(false)
+const isFullscreen = ref(false)
+const roomOpen = ref(false)
 const baseURL = useRuntimeConfig().app.baseURL.replace(/\/?$/, '/')
 const route = useRoute()
 let opener: HTMLAnchorElement | null = null
@@ -47,19 +58,56 @@ function open(anchor: HTMLAnchorElement) {
 function onClose() {
   // A native close event can arrive after the dialog has already reopened.
   if (dialog.value?.open) return
+  if (document.fullscreenElement === panel.value) void document.exitFullscreen().catch(() => {})
   frameURL.value = ''
+  roomOpen.value = false
   const previous = opener
   opener = null
   if (previous?.isConnected) previous.focus({ preventScroll: true })
 }
 
-function onMessage(event: MessageEvent) {
-  if (!dialog.value?.open || event.origin !== window.location.origin || event.source !== frame.value?.contentWindow) return
-  if (event.data?.type === 'painted-world:close') dialog.value.close()
+function onCancel(event: Event) {
+  // Escape leaves browser fullscreen while keeping the exhibition open.
+  if (document.fullscreenElement === panel.value) {
+    event.preventDefault()
+    void document.exitFullscreen().catch(() => {})
+  }
 }
 
-onMounted(() => window.addEventListener('message', onMessage))
-onBeforeUnmount(() => window.removeEventListener('message', onMessage))
+function onFullscreenChange() {
+  isFullscreen.value = document.fullscreenElement === panel.value
+}
+
+function toggleFullscreen() {
+  if (!panel.value) return
+  if (document.fullscreenElement === panel.value) {
+    void document.exitFullscreen().catch(() => {})
+  } else if (!document.fullscreenElement) {
+    // The browser requires this call directly inside the user's click event.
+    void panel.value.requestFullscreen().catch(() => {})
+  }
+}
+
+function onMessage(event: MessageEvent) {
+  if (!dialog.value?.open || event.origin !== window.location.origin || event.source !== frame.value?.contentWindow) return
+  if (event.data?.type === 'painted-world:room' && typeof event.data.open === 'boolean') {
+    roomOpen.value = event.data.open
+  } else if (event.data?.type === 'painted-world:close') {
+    if (document.fullscreenElement === panel.value) void document.exitFullscreen().catch(() => {})
+    else dialog.value.close()
+  }
+}
+
+onMounted(() => {
+  fullscreenSupported.value = document.fullscreenEnabled && typeof panel.value?.requestFullscreen === 'function'
+  window.addEventListener('message', onMessage)
+  document.addEventListener('fullscreenchange', onFullscreenChange)
+})
+onBeforeUnmount(() => {
+  if (document.fullscreenElement === panel.value) void document.exitFullscreen().catch(() => {})
+  window.removeEventListener('message', onMessage)
+  document.removeEventListener('fullscreenchange', onFullscreenChange)
+})
 watch(() => route.path.replace(/\/+$/, ''), () => dialog.value?.close())
 
 defineExpose({ open })
@@ -72,15 +120,16 @@ defineExpose({ open })
 }
 
 .painted-world-dialog {
-  inline-size: min(94vw, 84rem);
-  block-size: min(92dvh, 62rem);
-  max-inline-size: 100%;
-  max-block-size: 100%;
-  margin: auto;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
   padding: 0;
   overflow: hidden;
   overscroll-behavior: contain;
-  border: 1px solid var(--museum-line);
+  border: 0;
   color: var(--museum-ink);
   background: var(--museum-paper);
 }
@@ -88,16 +137,37 @@ defineExpose({ open })
 .painted-world-dialog::backdrop { background: rgb(18 15 12 / 0.76); }
 
 .world-panel {
+  position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   block-size: 100%;
+  background: var(--museum-paper);
+}
+
+.world-panel:fullscreen {
+  inline-size: 100vw;
+  block-size: 100dvh;
+  padding: 0;
 }
 
 .world-toolbar {
   display: flex;
   justify-content: flex-end;
+  gap: clamp(12px, 2vw, 24px);
   padding: env(safe-area-inset-top, 0px) clamp(12px, 3vw, 32px) 0;
   border-bottom: 1px solid var(--museum-line);
+}
+
+.world-panel[data-room-open='true'] { display: block; }
+.world-panel[data-room-open='true'] .world-toolbar {
+  position: absolute;
+  z-index: 1;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(8px, 1.6vw, 24px));
+  right: max(env(safe-area-inset-right, 0px), clamp(8px, 1.6vw, 24px));
+  gap: 4px;
+  padding: 0 4px;
+  border: 0;
+  background: color-mix(in srgb, var(--museum-paper) 94%, transparent);
 }
 
 .world-toolbar button {
@@ -118,11 +188,4 @@ iframe {
   border: 0;
 }
 
-@media (max-width: 650px) {
-  .painted-world-dialog {
-    inline-size: 100%;
-    block-size: 100dvh;
-    border: 0;
-  }
-}
 </style>

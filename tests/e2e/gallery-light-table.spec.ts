@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
+import { waitForSiteHydration } from './site-ready'
 
 const EVENT = 'Annber 外拍'
 const EVENT_PATH = `gallery/photography/${encodeURIComponent(EVENT)}`
@@ -12,7 +13,7 @@ async function openTable (page: Page, path = EVENT_PATH) {
   await page.goto(path, { waitUntil: 'domcontentloaded' })
   const table = page.getByTestId('photo-light-table')
   await expect(table).toBeVisible()
-  await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+  await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
   return table
 }
 
@@ -98,7 +99,7 @@ test.describe('Photography selection table', () => {
     await expect(choices.nth(2)).toHaveAttribute('aria-pressed', 'true')
 
     await page.getByTestId('event-cover-return-map').click()
-    await expect(page).toHaveURL(/\/gallery\/photography\/?$/)
+    await expect(page).toHaveURL(/\/gallery\/photography\/?#gallery-activities$/)
     const other = page.locator('.em__card-link').filter({ hasNotText: EVENT }).first()
     await expect(other).toBeVisible()
     await other.click()
@@ -106,6 +107,21 @@ test.describe('Photography selection table', () => {
     await expect(nextTable).toBeVisible()
     await expect(nextTable.getByRole('group', { name: '選擇照片' }).getByRole('button').first()).toHaveAttribute('aria-pressed', 'true')
     await expect(page).not.toHaveURL(/[?&]image=/)
+  })
+
+  test('returning from an activity restores its directory card', async ({ page }) => {
+    await page.goto('gallery/photography#gallery-activities')
+    await waitForSiteHydration(page)
+    const card = page.locator('.em__card-link').filter({ hasText: EVENT })
+    await expect(card).toBeVisible()
+    await card.click()
+    await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+    await expect(page.locator('#event-cover-heading')).toHaveText(EVENT)
+
+    await page.getByTestId('event-cover-return-map').click()
+    await expect(page).toHaveURL(/\/gallery\/photography\/?#gallery-activities$/)
+    await expect(card).toBeInViewport()
+    await expect(card).toBeFocused()
   })
 })
 

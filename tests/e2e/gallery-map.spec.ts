@@ -112,7 +112,7 @@ test('map → group → shared photo → map preserves selection, zoom and pan',
 
   await footer.click()
   await expect(page.locator('#event-cover-heading')).toHaveText(eventName!)
-  await expect(page.getByRole('button', { name: /前往系列照片/ })).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
+  await expect(page.getByTestId('gallery-event-cover')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 })
   await page.getByTestId('light-table-open').click()
   const dialog = page.getByRole('dialog', { name: '圖片檢視器' })
   await expect(dialog).toBeVisible()
