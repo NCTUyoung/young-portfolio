@@ -265,11 +265,14 @@ import GalleryControlMiniBar from '~/components/gallery/GalleryControlMiniBar.vu
 import EventMap from '~/components/EventMap.vue'
 import ImageViewer from '~/components/ImageViewer.vue'
 
-// Both collection tabs share one gallery. The route watchers switch its contents
-// without restarting the async page setup during a quick return to the other tab.
-// A Pages directory URL can gain a trailing slash on direct entry. Keep the same
-// event instance when a viewer query update resolves the equivalent slashless URL.
-definePageMeta({ key: route => route.params.event ? route.path.replace(/\/$/, '') : 'gallery-overview' })
+// Keep the painting year navigation mounted while route watchers update the works.
+// Photography activities still reset their selection on event changes. Normalize
+// the Pages directory slash so viewer query updates keep the same activity.
+definePageMeta({
+  key: route => route.params.category === 'digital' || !route.params.event
+    ? 'gallery-overview'
+    : route.path.replace(/\/$/, '')
+})
 
 const loadGalleryAtelierTimeline = () => import('~/components/gallery/GalleryAtelierTimeline.vue')
 const loadGalleryEventCover = () => import('~/components/gallery/GalleryEventCover.vue')

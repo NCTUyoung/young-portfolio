@@ -51,6 +51,7 @@ test('the painting year room switches directly between years and back to all wor
   const years = page.getByRole('navigation', { name: '按年代看繪畫' })
   await expect(years).toHaveAttribute('id', 'gallery-year-index')
   await expect(years.getByRole('link', { name: '全部', exact: true })).toHaveAttribute('aria-current', 'page')
+  await years.evaluate(element => { element.setAttribute('data-test-original-nav', '') })
   const year = years.getByRole('link', { name: '2026', exact: true })
   await year.click()
   await expect.poll(() => decodeURIComponent(new URL(page.url()).pathname).replace(/\/$/, ''))
@@ -72,6 +73,7 @@ test('the painting year room switches directly between years and back to all wor
   await expect(page).toHaveURL(/\/gallery\/digital\/?$/)
   await expect(years).toHaveCount(1)
   await expect(years.getByRole('link', { name: '全部', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(years).toHaveAttribute('data-test-original-nav', '')
 })
 
 test('the collection opens photography activities despite a persisted painting category', async ({ page }) => {
