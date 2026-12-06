@@ -443,15 +443,33 @@
           ],
           "fov": 37,
           "mobileFov": 52
+        },
+        {
+          "label": "花冠下的側臉",
+          "description": "沿著花冠往下看垂眼、粉色髮束與交疊的白手套。",
+          "position": [
+            -0.92,
+            2.94,
+            1.67
+          ],
+          "target": [
+            -1.23,
+            2.82,
+            0.24
+          ],
+          "fov": 36,
+          "mobileFov": 40
         }
       ],
       "stills": [
         "./rooms/2024-18-4/view-0.webp",
-        "./rooms/2024-18-4/view-1.webp"
+        "./rooms/2024-18-4/view-1.webp",
+        "./rooms/2024-18-4/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/2024-18-4/view-0-mobile.webp",
-        "./rooms/2024-18-4/view-1-mobile.webp"
+        "./rooms/2024-18-4/view-1-mobile.webp",
+        "./rooms/2024-18-4/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#f3e2e7",
@@ -519,15 +537,33 @@
             0.9,
             -3.82
           ]
+        },
+        {
+          "label": "紅柱旁的回望",
+          "description": "順著旅人的馬尾、肩線和手提包，看她回身的姿態。",
+          "position": [
+            0.44,
+            1.82,
+            4.31
+          ],
+          "target": [
+            -0.72,
+            1.69,
+            3.59
+          ],
+          "fov": 40,
+          "mobileFov": 43
         }
       ],
       "stills": [
         "./rooms/2024-28/view-0.webp",
-        "./rooms/2024-28/view-1.webp"
+        "./rooms/2024-28/view-1.webp",
+        "./rooms/2024-28/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/2024-28/view-0-mobile.webp",
-        "./rooms/2024-28/view-1-mobile.webp"
+        "./rooms/2024-28/view-1-mobile.webp",
+        "./rooms/2024-28/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#222439",
@@ -945,15 +981,33 @@
             1.44,
             -1.94
           ]
+        },
+        {
+          "label": "鏡頭前的兔耳主角",
+          "description": "越過前景手機，近看眼鏡、垂落的髮束和胸前的手勢。",
+          "position": [
+            0.12,
+            2.12,
+            1.91
+          ],
+          "target": [
+            0.02,
+            1.98,
+            -0.04
+          ],
+          "fov": 39,
+          "mobileFov": 46
         }
       ],
       "stills": [
         "./rooms/cosplayer/view-0.webp",
-        "./rooms/cosplayer/view-1.webp"
+        "./rooms/cosplayer/view-1.webp",
+        "./rooms/cosplayer/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/cosplayer/view-0-mobile.webp",
-        "./rooms/cosplayer/view-1-mobile.webp"
+        "./rooms/cosplayer/view-1-mobile.webp",
+        "./rooms/cosplayer/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#f9e2e9",
@@ -1081,15 +1135,33 @@
           ],
           "fov": 32.1,
           "mobileFov": 33.1
+        },
+        {
+          "label": "額前的手與髮絲",
+          "description": "靠近額前的手指與側臉，沿黑袖望向劍柄。",
+          "position": [
+            -0.1,
+            2.96,
+            2.49
+          ],
+          "target": [
+            -0.3,
+            2.68,
+            0.02
+          ],
+          "fov": 35,
+          "mobileFov": 41
         }
       ],
       "stills": [
         "./rooms/raven/view-0.webp",
-        "./rooms/raven/view-1.webp"
+        "./rooms/raven/view-1.webp",
+        "./rooms/raven/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/raven/view-0-mobile.webp",
-        "./rooms/raven/view-1-mobile.webp"
+        "./rooms/raven/view-1-mobile.webp",
+        "./rooms/raven/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#06070b",

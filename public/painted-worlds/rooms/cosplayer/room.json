@@ -6,11 +6,13 @@
   "model": "./rooms/cosplayer/scene.glb",
   "stills": [
     "./rooms/cosplayer/view-0.webp",
-    "./rooms/cosplayer/view-1.webp"
+    "./rooms/cosplayer/view-1.webp",
+    "./rooms/cosplayer/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/cosplayer/view-0-mobile.webp",
-    "./rooms/cosplayer/view-1-mobile.webp"
+    "./rooms/cosplayer/view-1-mobile.webp",
+    "./rooms/cosplayer/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -49,6 +51,22 @@
         1.44,
         -1.94
       ]
+    },
+    {
+      "label": "鏡頭前的兔耳主角",
+      "description": "越過前景手機，近看眼鏡、垂落的髮束和胸前的手勢。",
+      "position": [
+        0.12,
+        2.12,
+        1.91
+      ],
+      "target": [
+        0.02,
+        1.98,
+        -0.04
+      ],
+      "fov": 39,
+      "mobileFov": 46
     }
   ],
   "look": {

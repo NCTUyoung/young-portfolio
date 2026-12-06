@@ -6,11 +6,13 @@
   "model": "./rooms/raven/scene.glb",
   "stills": [
     "./rooms/raven/view-0.webp",
-    "./rooms/raven/view-1.webp"
+    "./rooms/raven/view-1.webp",
+    "./rooms/raven/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/raven/view-0-mobile.webp",
-    "./rooms/raven/view-1-mobile.webp"
+    "./rooms/raven/view-1-mobile.webp",
+    "./rooms/raven/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -44,6 +46,22 @@
       ],
       "fov": 32.1,
       "mobileFov": 33.1
+    },
+    {
+      "label": "額前的手與髮絲",
+      "description": "靠近額前的手指與側臉，沿黑袖望向劍柄。",
+      "position": [
+        -0.1,
+        2.96,
+        2.49
+      ],
+      "target": [
+        -0.3,
+        2.68,
+        0.02
+      ],
+      "fov": 35,
+      "mobileFov": 41
     }
   ],
   "look": {

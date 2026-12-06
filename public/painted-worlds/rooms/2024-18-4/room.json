@@ -6,11 +6,13 @@
   "model": "./rooms/2024-18-4/scene.glb",
   "stills": [
     "./rooms/2024-18-4/view-0.webp",
-    "./rooms/2024-18-4/view-1.webp"
+    "./rooms/2024-18-4/view-1.webp",
+    "./rooms/2024-18-4/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/2024-18-4/view-0-mobile.webp",
-    "./rooms/2024-18-4/view-1-mobile.webp"
+    "./rooms/2024-18-4/view-1-mobile.webp",
+    "./rooms/2024-18-4/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -49,6 +51,22 @@
       ],
       "fov": 37,
       "mobileFov": 52
+    },
+    {
+      "label": "花冠下的側臉",
+      "description": "沿著花冠往下看垂眼、粉色髮束與交疊的白手套。",
+      "position": [
+        -0.92,
+        2.94,
+        1.67
+      ],
+      "target": [
+        -1.23,
+        2.82,
+        0.24
+      ],
+      "fov": 36,
+      "mobileFov": 40
     }
   ],
   "look": {

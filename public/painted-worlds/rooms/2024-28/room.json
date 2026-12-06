@@ -6,11 +6,13 @@
   "model": "./rooms/2024-28/scene.glb",
   "stills": [
     "./rooms/2024-28/view-0.webp",
-    "./rooms/2024-28/view-1.webp"
+    "./rooms/2024-28/view-1.webp",
+    "./rooms/2024-28/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/2024-28/view-0-mobile.webp",
-    "./rooms/2024-28/view-1-mobile.webp"
+    "./rooms/2024-28/view-1-mobile.webp",
+    "./rooms/2024-28/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -55,6 +57,22 @@
         0.9,
         -3.82
       ]
+    },
+    {
+      "label": "紅柱旁的回望",
+      "description": "順著旅人的馬尾、肩線和手提包，看她回身的姿態。",
+      "position": [
+        0.44,
+        1.82,
+        4.31
+      ],
+      "target": [
+        -0.72,
+        1.69,
+        3.59
+      ],
+      "fov": 40,
+      "mobileFov": 43
     }
   ],
   "look": {
