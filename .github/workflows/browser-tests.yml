@@ -37,7 +37,7 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Run Playwright shard
-        run: npm run test:e2e -- --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: node scripts/balanced-browser-tests.mjs ${{ matrix.shard }} ${{ strategy.job-total }}
 
       - name: Upload failure diagnostics
         if: failure()

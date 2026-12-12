@@ -35,6 +35,12 @@ for (const year of years) {
   test(`${year} originals open the matching WebGL room from the gallery`, async ({ page }) => {
     test.setTimeout(150_000)
     await page.emulateMedia({ reducedMotion: 'reduce' })
+    const lightingErrors: string[] = []
+    page.on('console', message => {
+      if (/Room lighting unavailable|THREE.WebGLProgram: Shader Error/i.test(message.text())) {
+        lightingErrors.push(message.text())
+      }
+    })
     const modelRequests: string[] = []
     page.on('request', request => {
       const path = new URL(request.url()).pathname
@@ -75,6 +81,7 @@ for (const year of years) {
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll)
     }
     expect(modelRequests).toHaveLength(works.length)
+    expect(lightingErrors).toEqual([])
   })
 
   test(`${year} bookmarks use the room's own mobile views when WebGL is unavailable`, async ({ page }) => {

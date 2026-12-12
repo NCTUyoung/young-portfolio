@@ -42,10 +42,50 @@ const air = `
   }
 `
 
+const arcade = `
+  varying vec2 vUv;
+  uniform float seconds;
+  uniform float visibility;
+
+  // A pair of vaulted windows, blue velvet and red enamel, seen in the distance.
+  float arch(vec2 p) {
+    return length(vec2(p.x,max(p.y,0.)));
+  }
+  void main() {
+    vec2 p = (vUv-.5)*vec2(10.,5.);
+    vec2 a = vec2(abs(p.x)-1.44,p.y+.21);
+    float r = arch(a);
+    float edge = abs(r-.92);
+    float inside = 1.-smoothstep(.89,.92,r);
+    float bars = smoothstep(.085,.26,abs(sin(a.x*16.)));
+    float ledge = .14*exp(-55.*abs(a.y));
+    float fan = exp(-.63*dot(a,a))*(.34+.45*inside);
+    float ripple = pow(.5+.5*cos(6.*a.x+2.5*p.y+.16*seconds),3.);
+    vec3 hue = mix(vec3(.65,.038,.105),vec3(.028,.25,.87),smoothstep(-.35,.35,p.x));
+    vec3 velvet = vec3(.085,.10,.36)*exp(-.82*p.x*p.x-.54*p.y*p.y);
+    vec3 color = velvet*.61 + hue*fan*(.27+.19*bars+.11*ripple+ledge);
+    float trim = exp(-135.*edge)+.45*exp(-220.*abs(r-.96));
+    float y = a.y+.14;
+    float stars = exp(-8.*length(vec2(a.x,y-.85)))+.23*exp(-16.*abs(a.x)-1.6*abs(y-.85));
+    vec3 brass = vec3(.72,.39,.12);
+    color += brass*.38*trim + hue*.32*exp(-14.*edge) + (hue+.22)*stars*.54;
+    color *= (1.-smoothstep(2.68,4.8,abs(p.x)))*(1.-smoothstep(1.27,2.35,abs(p.y)));
+    float shaft = p.x - .41*p.y;
+    float stripes = .58+.28*cos(14.*shaft)+.14*sin(36.*shaft+.3);
+    float beam = exp(-1.6*shaft*shaft) + .52*exp(-4.*(shaft+1.55)*(shaft+1.55));
+    color += vec3(.024,.070,.14)*stripes*beam*smoothstep(-.95,1.42,p.y);
+    color *= smoothstep(-1.25,-.35,p.y);
+    gl_FragColor = vec4(color*.83*visibility,1.);
+  }
+
+
+`
+
 const glass = `
   varying vec2 vUv;
   uniform vec3 color;
   uniform float side;
+  uniform float seconds;
   uniform float visibility;
   void main() {
     vec2 p = (vUv-.5)*3.3;
@@ -54,7 +94,12 @@ const glass = `
     vec2 q = p - vec2(.60*side,.80);
     float sparkle = .72*exp(-17.*length(q)) + .55*exp(-7.*abs(q.x)-136.*abs(q.y))
                   + .32*exp(-155.*abs(q.x)-22.*abs(q.y));
+    float angle = atan(p.y, p.x);
+    float sweep = pow(max(0.,cos(angle + side*seconds*.22 + side*1.28)),16.);
+    float tick = smoothstep(.86,.95,cos(angle*48.));
+    float divisions = tick * (1.-smoothstep(.008,.024,abs(r-1.16)));
     vec3 halo = color*edge+sparkle*(color+.55);
+    halo += (color+.21) * (.5*sweep*exp(-39.*d) + (.22+.4*sweep)*divisions);
     gl_FragColor = vec4(halo*visibility,1.);
   }
 `
@@ -145,10 +190,15 @@ function dust(seconds) {
   return lightMesh(geometry, dustFragment, { seconds }, dustVertex)
 }
 
-export function lightTwins(room, primary) {
+export function lightTwins({ room, primary }) {
   const seconds = { value: 0 }
   const mist = lightMesh(new T.PlaneGeometry(10, 5), air)
   mist.position.set(.70, 1.14, -1.88)
+  // A second arcade faces the reverse viewpoint. Its portals sit behind the embrace.
+  const reverse = lightMesh(new T.PlaneGeometry(10, 5), arcade, { seconds })
+  reverse.position.set(-.95, 1.12, 1.92)
+  reverse.rotation.y = 2.66
+  room.add(reverse)
   const pool = lightMesh(new T.PlaneGeometry(2.32, 2.32), floor)
   pool.rotation.x = -Math.PI / 2
   pool.position.y = .0036
@@ -163,7 +213,7 @@ export function lightTwins(room, primary) {
   ]) {
     const size = radius * 3.3
     const ring = lightMesh(new T.PlaneGeometry(size, size), glass, {
-      color: { value: new T.Vector3(...color) }, side: { value: side }
+      color: { value: new T.Vector3(...color) }, side: { value: side }, seconds
     })
     ring.position.set(x, y, z)
     ring.rotation.y = yaw
@@ -186,6 +236,7 @@ export function lightTwins(room, primary) {
   })
   let shadowsVisible = true
   return {
+    animated: true,
     update(camera, time, reducedMotion) {
       seconds.value = reducedMotion ? 0 : time * .001
       // Keep the backlight off the hands when it becomes the camera-side light.
@@ -210,6 +261,7 @@ export function lightTwins(room, primary) {
       const visible = rear < .45
       const shadowChanged = visible !== shadowsVisible
       shadowsVisible = visible
+      reverse.userData.visibility.value = rear
       mist.userData.visibility.value = 1 - rear * .93
       pool.userData.visibility.value = 1 - rear * .68
       flecks.userData.visibility.value = 1 - rear * .7

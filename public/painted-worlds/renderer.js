@@ -1,5 +1,16 @@
 import * as T from './vendor/three-gallery.js'
 import { createHallArt, getHallOverview, getHallWallView } from './hall-hanging.js'
+import { contourLight } from './effects/contour.js'
+import { roomLight } from './effects/light.js'
+
+function loadLighting(id) {
+  if (id === '2025-36') return import('./rooms/2025-36/light.js').then(m => m.lightTwins)
+  if (id === 'hall') return import('./effects/hall.js').then(m => m.hall)
+  if (['orchard', '2024-18-4', 'porsche-356'].includes(id)) return import('./effects/daylight.js').then(m => m.daylight)
+  if (['2024-23', '2024-28', 'solitude'].includes(id)) return import('./effects/city.js').then(m => m.city)
+  if (['2024-52', 'raven', 'diamond'].includes(id)) return import('./effects/crystal.js').then(m => m.crystal)
+  if (['mirror', 'cosplayer', 'stage', '2024-55'].includes(id)) return import('./effects/studio.js').then(m => m.studio)
+}
 
 const palettes = {
   hall: { sky: 0xd9d5c9, hemisphere: 1.12, ground: 0xb9a184, key: 0xffeed6, power: 2.83, fill: 0xdce6ef, bounce: .64, sun: [-5.1, 10.6, 3.8], shadow: .44 },
@@ -126,8 +137,8 @@ export function createExhibition(canvas, data, enterPainting) {
   let visitorHands = null
   let visitorFacing = 0
   let handsLowered = 0
-  let twinsLighting = null
-  let dustTimer = 0
+  let effects = null
+  let lightTimer = 0
   let frame = 0
   let room = null
   let world = ''
@@ -143,7 +154,7 @@ export function createExhibition(canvas, data, enterPainting) {
   }
   function render(time) {
     frame = 0
-    clearTimeout(dustTimer)
+    clearTimeout(lightTimer)
     if (travel) {
       const t = Math.min(1, (time - travel.time) / 680)
       const ease = t * t * (3 - 2 * t)
@@ -217,11 +228,12 @@ export function createExhibition(canvas, data, enterPainting) {
       visitorHands.translateX(.14 * turn)
       visitorHands.translateY(-2.4 * handsLowered - .28 * turn)
     }
-    if (twinsLighting?.update(displayCamera, time, reduced.matches)) renderer.shadowMap.needsUpdate = true
+    effects?.fx.update(displayCamera, time, reduced.matches)
+    if (effects?.rig?.update?.(displayCamera, time, reduced.matches)) renderer.shadowMap.needsUpdate = true
     renderer.render(scene, displayCamera)
     if (travel) draw()
-    else if (twinsLighting && !reduced.matches && !document.hidden) {
-      dustTimer = setTimeout(draw, 100)
+    else if (effects?.animated && !reduced.matches && !document.hidden) {
+      lightTimer = setTimeout(draw, world === '2025-36' ? 100 : 160)
     }
   }
   function resize() {
@@ -271,6 +283,7 @@ export function createExhibition(canvas, data, enterPainting) {
       const materials = [node.material].flat()
       for (const material of materials) {
         if (material.map) material.map.anisotropy = textureAnisotropy
+        contourLight(id, material)
       }
       const soft = materials.some(material => material.transparent)
       node.castShadow = !soft && (id === 'hall' ? /beam|rafter|bench|lintel/i.test(node.name) : !/floor|terrain|road|dais|platform|ground/i.test(node.name))
@@ -366,8 +379,8 @@ export function createExhibition(canvas, data, enterPainting) {
   }
 
   function clear() {
-    clearTimeout(dustTimer)
-    twinsLighting = null
+    clearTimeout(lightTimer)
+    effects = null
     pending?.abort()
     pending = null
     pendingHangings?.abort()
@@ -467,7 +480,7 @@ export function createExhibition(canvas, data, enterPainting) {
       model(id, signal), hall ? model('statue', signal) : null,
       loadTexture(reflection, signal, 'environment'), orchard ? loadTexture(data.canopyLight, signal) : null,
       orchard && data.sky !== reflection ? loadTexture(data.sky, signal) : null,
-      id === '2025-36' ? import('./rooms/2025-36/light.js') : null
+      loadLighting(id)
     ])
     const [primary, statue, environment, sunflecks, sky, lighting] = loaded.map(result => result.value)
     if (signal.aborted || !primary || (hall && !statue)) {
@@ -479,7 +492,6 @@ export function createExhibition(canvas, data, enterPainting) {
     pending = null
     room = new T.Group()
     room.add(primary)
-    if (lighting) twinsLighting = lighting.lightTwins(room, primary)
     if (statue) room.add(statue)
     const panorama = sky ?? environment
     if (orchard && panorama) room.add(skyDome(panorama))
@@ -583,6 +595,13 @@ export function createExhibition(canvas, data, enterPainting) {
       portraitFill.color.setHex(0xffe4db)
       portraitFill.intensity = 1.55
       portraitFill.distance = 1.75
+    }
+    if (lighting) {
+      const fx = roomLight(room)
+      const rig = lighting({ id, room, primary, key, fill, hemi, fx })
+      effects = { fx, rig, animated: fx.animated || rig?.animated }
+    } else {
+      console.warn('Room lighting unavailable', id, loaded[5].reason)
     }
     resize()
     setView(view)
