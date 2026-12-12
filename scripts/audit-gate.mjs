@@ -20,6 +20,7 @@
  * Run locally the same way CI does:  node scripts/audit-gate.mjs
  */
 import { execSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 
 // Nitro's @vercel/nft only uses @mapbox/node-pre-gyp to locate binaries.
 // A clean install and Pages build pass with this tar module blocked from
@@ -42,8 +43,10 @@ const ALLOWLIST = {
   'GHSA-vfj7-8cjw-p6xm': 'braces 3.0.3 via Tailwind CSS 3 file scanning; no patched release is available, and this build-time tool is not shipped in static Pages',
   'GHSA-x6jw-m9v5-85vh': '@nuxt/devtools 3.4.2 pins simple-git 3.x; patched 4.x is outside its supported range, and devtools is not shipped in static Pages',
   'GHSA-25mm-r35j-6hgm': tarBuildOnly,
+  'GHSA-343g-5v7x-x325': tarBuildOnly,
   'GHSA-3wwj-8j6r-q339': tarBuildOnly,
   'GHSA-4pf9-5fpx-xmr6': tarBuildOnly,
+  'GHSA-5qxq-cgm8-6j7r': tarBuildOnly,
   'GHSA-6wwr-g865-f46r': tarBuildOnly,
   'GHSA-72fp-85cc-g945': tarBuildOnly,
   'GHSA-7c32-79xj-j3jp': tarBuildOnly,
@@ -90,8 +93,21 @@ for (const [pkg, v] of Object.entries(vulns)) {
 }
 
 const all = [...advisories.values()].sort((a, b) => a.ghsa.localeCompare(b.ghsa))
-const blocking = all.filter(a => !(a.ghsa in ALLOWLIST))
-const allowed = all.filter(a => a.ghsa in ALLOWLIST)
+// Require a new review if any other package starts using tar, even if npm
+// deduplicates it to the very same node_modules/tar installation.
+const { packages } = JSON.parse(readFileSync(new URL('../package-lock.json', import.meta.url), 'utf8'))
+const tarParents = Object.keys(packages).filter(path => {
+  const p = packages[path]
+  return p.dependencies?.tar || p.optionalDependencies?.tar || p.devDependencies?.tar || p.peerDependencies?.tar
+})
+const onlyTracingTar = tarParents.length === 1 && tarParents[0] === 'node_modules/@mapbox/node-pre-gyp' &&
+  packages['node_modules/tar']?.version === '7.5.24' && vulns.tar?.nodes?.length === 1 &&
+  vulns.tar.nodes[0] === 'node_modules/tar' && vulns.tar.isDirect === false
+const isAllowed = a => ALLOWLIST[a.ghsa] === tarBuildOnly
+  ? a.pkg === 'tar' && onlyTracingTar
+  : Object.hasOwn(ALLOWLIST, a.ghsa)
+const blocking = all.filter(a => !isAllowed(a))
+const allowed = all.filter(isAllowed)
 
 if (allowed.length) {
   console.log(`CVE gate: ${allowed.length} high/critical advisory(ies) allowlisted (build/dev-only, not in static output):`)
