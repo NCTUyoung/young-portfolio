@@ -1,3 +1,5 @@
+import { hallWallForYear } from './hall-hanging.js'
+
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
 const shell = $('#scene')
@@ -42,6 +44,8 @@ async function mount() {
   }
   const works = new Map(registry.map(work => [work.id, work]))
   const yearOptions = [...new Set(registry.map(work => work.year))].sort((a, b) => a - b)
+  const wallsByYear = new Map(yearOptions.map(option => [option, hallWallForYear(option)]))
+  const yearsByWall = new Map([...wallsByYear].map(([option, wall]) => [wall, option]))
   const stops = $('.stations')
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'near', ArrowDown: 'far', '+': 'near', '-': 'far' }
 
@@ -77,6 +81,7 @@ async function mount() {
   let year = works.get(room)?.year ?? yearOptions.at(-1)
   let station = 0
   let closeup = false
+  let viewBeforeCloseup = 'overview'
   let live = false
   let loading = false
   let engine
@@ -86,7 +91,7 @@ async function mount() {
   function view() {
     if (room === 'hall') {
       if (closeup) return data.figureView
-      if (hallView.value !== 'overview' && engine) return engine.hallView(hallView.value)
+      if (engine) return hallView.value === 'overview' ? engine.hallOverview() : engine.hallView(hallView.value)
       return data.hallView[mobile.matches ? 'mobile' : 'desktop']
     }
     const v = data.rooms[room].views[station]
@@ -95,13 +100,13 @@ async function mount() {
 
   const yearWorks = () => registry.filter(work => work.year === year)
 
-  async function hangYear() {
-    const requested = year
-    delete shell.dataset.hangingYear
-    const count = await engine.hangPaintings(yearWorks())
-    if (room !== 'hall' || requested !== year || count === undefined) return
-    if (count === yearWorks().length) shell.dataset.hangingYear = String(year)
-    else $('#status').textContent = '部分掛畫未能載入，仍可從作品索引進入展間。'
+  async function hangHall(run) {
+    const count = await engine.hangPaintings(registry)
+    if (room !== 'hall' || run !== revision || count === undefined) return
+    if (count === registry.length) {
+      shell.dataset.hangingCount = String(count)
+      shell.dataset.hangingYear = String(year)
+    } else $('#status').textContent = '部分掛畫未能載入，仍可從作品索引進入展間。'
   }
 
   function renderDoors() {
@@ -137,15 +142,13 @@ async function mount() {
     button.dataset.year = String(option)
     button.textContent = String(option)
     button.onclick = () => {
-      if (year === option) return
       year = option
       closeup = false
+      hallView.value = wallsByYear.get(option)
       renderDoors()
       refresh()
-      if (live) {
-        engine.setView(view(), true)
-        void hangYear()
-      }
+      if (shell.dataset.hangingCount === String(registry.length)) shell.dataset.hangingYear = String(year)
+      if (live) engine.setView(view(), true)
     }
     years.append(button)
   }
@@ -179,7 +182,7 @@ async function mount() {
     document.body.dataset.mode = live ? 'webgl' : 'stills'
     document.body.dataset.stop = String(station)
     $('#sculpture').hidden = !hall
-    $('#sculpture').textContent = closeup ? '展廊全景' : '近看雕像'
+    $('#sculpture').textContent = closeup ? '回到展廊' : '近看雕像'
     $('.room-route').hidden = hall
     index.hidden = !hall
     // Only attach the current year's thumbnail URLs when the corridor is shown.
@@ -231,7 +234,7 @@ async function mount() {
     $('#view-caption').hidden = !point
     $('#view-caption').textContent = point ? description : ''
     $('#hint').textContent = !settings ? '展間準備中，原作已可觀看。'
-      : live ? (hall ? '選一幅掛畫進入展間，或拖曳環看。' : '拖曳環看，可用雙指縮放。')
+      : live ? (hall ? '點掛畫進入展間，選年份可近看整面牆。' : '拖曳環看，可用雙指縮放。')
       : loading ? '立體場景載入中。' : (hall ? '從作品索引進入畫中展間。' : '目前顯示展間定格。')
   }
 
@@ -253,7 +256,7 @@ async function mount() {
         // The visitor may choose another station while the room is loading.
         if (shown) {
           engine.setView(view())
-          if (room === 'hall') void hangYear()
+          if (room === 'hall') void hangHall(run)
         }
       } catch {
         if (run !== revision) return
@@ -269,6 +272,8 @@ async function mount() {
     if (dialog.open) dialog.close()
     engine?.clear()
     delete shell.dataset.hangingYear
+    delete shell.dataset.hangingCount
+    if (room === 'hall' && closeup) hallView.value = viewBeforeCloseup
     room = id
     const roomYear = works.get(room)?.year
     if (roomYear !== undefined && roomYear !== year) {
@@ -290,13 +295,19 @@ async function mount() {
 
   $('#back').onclick = () => goToRoom('hall')
   $('#sculpture').onclick = () => {
-    hallView.value = 'overview'
+    if (!closeup) viewBeforeCloseup = hallView.value
     closeup = !closeup
+    hallView.value = closeup ? 'overview' : viewBeforeCloseup
     refresh()
     if (live) engine.setView(view(), true)
   }
   hallView.onchange = () => {
     closeup = false
+    if (yearsByWall.has(hallView.value)) {
+      year = yearsByWall.get(hallView.value)
+      renderDoors()
+      if (shell.dataset.hangingCount === String(registry.length)) shell.dataset.hangingYear = String(year)
+    }
     refresh()
     if (live) engine.setView(view(), true)
   }
@@ -331,6 +342,7 @@ async function mount() {
   canvas.addEventListener('exhibit-lost', () => {
     ++revision
     delete shell.dataset.hangingYear
+    delete shell.dataset.hangingCount
     live = loading = false
     refresh()
   })
@@ -338,6 +350,13 @@ async function mount() {
   mobile.addEventListener('change', () => {
     if (live) engine.setView(view())
     refresh()
+  })
+  let resizeFrame = 0
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame)
+    resizeFrame = requestAnimationFrame(() => {
+      if (room === 'hall' && live && !closeup) engine.setView(view())
+    })
   })
   window.addEventListener('hashchange', () => onRoomChange(roomFromHash()))
 

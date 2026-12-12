@@ -1,66 +1,87 @@
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } from './vendor/three-gallery.js'
-
-// The original GLB uses Y-up metres. The diagonal follows its visible limewash
-// face, and the rear wall hangs just in front of the z = -4.38 m surface.
+// Metres in hall.glb. Both wings meet the back wall 5.32 m from the centreline.
+const angle = .85
+const halfWing = 3.3
+const wingX = 5.32 + halfWing * Math.cos(angle)
+const wingZ = -5 + halfWing * Math.sin(angle)
 const walls = {
-  diagonal: { origin: [-1.708, 2.25, -1.412], yaw: 1.004, span: [-1.94, .68], gap: .19, width: 1.39 },
-  rear: { origin: [0, 2.34, -4.371], yaw: 0, span: [-.91, 3.34], gap: .29, width: 1.79 }
+  west: { origin: [-wingX, 2.42, wingZ], yaw: angle },
+  rear: { origin: [0, 2.42, -5], yaw: 0 },
+  east: { origin: [wingX, 2.42, wingZ], yaw: -angle }
 }
-const wallViews = {
-  diagonal: { position: [1.21, 2.17, 1.68], target: [-2.06, 2.20, -.86], halfWidth: 1.60 },
-  rear: { position: [1.65, 2.18, 1.93], target: [1.20, 2.27, -4.37], halfWidth: 2.30 }
-}
-const matWidth = .061
-const railWidth = .041
+const matWidth = .059
+const railWidth = .037
 const margin = 2 * (matWidth + railWidth)
 
-export function getHallWallView(wall, aspect) {
-  const { position, target, halfWidth } = wallViews[wall]
-  const distance = Math.hypot(...position.map((coordinate, axis) => coordinate - target[axis]))
-  const halfHeight = Math.max(1.12, halfWidth / aspect)
-  return { position, target, fov: 360 / Math.PI * Math.atan(halfHeight / distance) }
+export function hallWallForYear(year) {
+  if (year === 2024) return 'west'
+  if (year === 2025) return 'east'
+  return 'rear'
 }
 
-function layoutWall(entries, name) {
-  if (!entries.length) return []
-  const wall = walls[name]
-  const [min, max] = wall.span
-  const gapWidth = Math.max(0, entries.length - 1) * wall.gap
-  const sizes = entries.map(entry => {
-    const ratio = entry.width / entry.height
-    const height = Math.min(1.56, wall.width / ratio)
-    return { ...entry, width: height * ratio, height }
-  })
-  const artworkWidth = sizes.reduce((sum, work) => sum + work.width, 0)
-  const frameWidth = sizes.length * margin
-  const scale = Math.min(1, (max - min - gapWidth - frameWidth) / artworkWidth)
-  let cursor = (min + max - (artworkWidth * scale + frameWidth + gapWidth)) / 2
-  return sizes.map(work => {
-    const width = work.width * scale
-    const height = work.height * scale
-    const center = cursor + (width + margin) / 2
-    cursor += width + margin + wall.gap
-    const [x, y, z] = wall.origin
-    return { ...work, width, height, wall: name, yaw: wall.yaw,
-      position: [x + Math.cos(wall.yaw) * center, y, z - Math.sin(wall.yaw) * center] }
+function fitView(position, target, halfWidth, halfHeight, aspect) {
+  const distance = Math.hypot(...position.map((v, i) => v - target[i]))
+  const extent = Math.max(halfHeight, halfWidth / Math.max(.1, aspect))
+  return { position, target, fov: 360 / Math.PI * Math.atan(extent / distance) }
+}
+
+export function getHallOverview(aspect) {
+  return fitView([0, 2.28, 10.4], [0, 2.42, 0], 10.23, 4.06, aspect)
+}
+
+export function getHallWallView(name, aspect) {
+  if (name === 'overview') return getHallOverview(aspect)
+  if (name === 'rear') return fitView([0, 2.69, 4.6], [0, 2.69, -5], 5.39, 2.91, aspect)
+  const { origin: [x, , z], yaw } = walls[name]
+  return fitView([x + 6.6 * Math.sin(yaw), 2.53, z + 6.6 * Math.cos(yaw)], [x, 2.53, z], 3.19, 2.56, aspect)
+}
+
+function row(works, name, center, height, span, maxHeight) {
+  if (!works.length) return []
+  const { origin, yaw } = walls[name]
+  const gap = .24
+  const ratios = works.map(({ width, height }) => width / height)
+  const available = span - works.length * margin - (works.length - 1) * gap
+  const ratioSum = ratios.reduce((a, b) => a + b, 0)
+  const artHeight = Math.min(maxHeight, available / ratioSum)
+  const total = ratioSum * artHeight + works.length * margin + (works.length - 1) * gap
+  let edge = center - total / 2
+  return works.map((item, i) => {
+    const width = ratios[i] * artHeight
+    const offset = edge + (width + margin) / 2
+    edge += width + margin + gap
+    const x = origin[0] + offset * Math.cos(yaw)
+    const z = origin[2] - offset * Math.sin(yaw)
+    return { ...item, width, height: artHeight, position: [x, height, z], yaw, wall: name }
   })
 }
 
 export function layoutHallArt(entries) {
-  if (!entries.length) return []
-  const [first, ...rest] = entries
-  // Spread chronological endpoints across the diagonal, with the middle works
-  // hung on the rear wall. Every year comes from the shared work registry.
-  const last = rest.pop()
-  return [...layoutWall(last ? [first, last] : [first], 'diagonal'), ...layoutWall(rest, 'rear')]
+  const group = name => entries.filter(({ work }) => hallWallForYear(work.year) === name)
+  const items = []
+  for (const side of ['west', 'east']) {
+    // Pair the wider works in the upper register so the portraits can keep their height.
+    const byRatio = group(side).sort((a, b) => b.width / b.height - a.width / a.height)
+    const split = Math.floor(byRatio.length / 2)
+    items.push(...row(byRatio.slice(0, split), side, 0, 3.47, 5.76, 1.57))
+    items.push(...row(byRatio.slice(split), side, 0, 1.57, 5.76, 1.53))
+  }
+  // Leave a clear sight line through the sculpture to the garden in the central arch.
+  const back = group('rear').sort((a, b) => b.width / b.height - a.width / a.height)
+  const left = back.filter((_, i) => i % 2 === 0)
+  const right = back.filter((_, i) => i % 2 !== 0)
+  items.push(...row(left, 'rear', -3.27, 2.44, 3.54, 2.10))
+  items.push(...row(right.reverse(), 'rear', 3.27, 2.44, 3.54, 2.10))
+  return items
 }
 
-export function createHallArt(entries, beforeShadow) {
+
+export function createHallArt(entries, beforeShadow, three) {
+  const { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } = three
   const hanging = new Group()
   const face = new PlaneGeometry()
   const block = new BoxGeometry()
-  const wood = new MeshStandardMaterial({ color: 0x573b2c, roughness: .71 })
-  const board = new MeshBasicMaterial({ color: 0xe7dfcd, toneMapped: false })
+  const wood = new MeshStandardMaterial({ color: 0x432d23, roughness: .71 })
+  const board = new MeshBasicMaterial({ color: 0xf3efdf, toneMapped: false })
 
   for (const item of layoutHallArt(entries)) {
     const { work, texture, width, height, position, yaw } = item
@@ -72,16 +93,16 @@ export function createHallArt(entries, beforeShadow) {
     const mountHeight = height + 2 * matWidth
 
     const mount = new Mesh(face, board)
-    mount.position.z = .025
+    mount.position.z = .039
     mount.scale.set(mountWidth, mountHeight, 1)
     const image = new Mesh(face, new MeshBasicMaterial({ map: texture, toneMapped: false }))
-    image.position.z = .028
+    image.position.z = .044
     image.scale.set(width, height, 1)
     painting.add(mount, image)
 
     function rail(x, y, w, h) {
       const beam = new Mesh(block, wood)
-      beam.position.set(x, y, .032)
+      beam.position.set(x, y, .045)
       beam.scale.set(w, h, .064)
       beam.castShadow = true
       beam.receiveShadow = true
@@ -97,63 +118,4 @@ export function createHallArt(entries, beforeShadow) {
     hanging.add(painting)
   }
   return hanging
-}
-
-// Old frame profiles and plaque supports share meshes with the architecture.
-// Keep triangles outside the two former mounts' bounds in GLB world space.
-const oldMounts = [
-  [[-2.14, .97, -2.07], [-1.23, 3.08, -.73]],
-  [[.87, 1.60, -4.47], [2.67, 3.83, -4.27]]
-]
-
-function liftBakedFrameShadows(geometry) {
-  const { position, color } = geometry.attributes
-  if (!color) return
-  // Keep the limewash texture and lift only the dark vertex colours baked
-  // around the old mounts, using the adjacent wall brightness as a floor.
-  const patches = [
-    { wall: walls.diagonal, depth: -2.218, u: [-.83, .81], y: [.94, 3.22], light: .91 },
-    { wall: walls.rear, depth: -4.38, u: [.68, 2.70], y: [1.56, 4.01], light: .66 }
-  ]
-  for (const { wall, depth, u, y, light } of patches) {
-    const sin = Math.sin(wall.yaw)
-    const cos = Math.cos(wall.yaw)
-    for (let i = 0; i < position.count; i++) {
-      const height = position.getY(i)
-      if (height < y[0] || height > y[1]) continue
-      const x = position.getX(i)
-      const z = position.getZ(i)
-      if (Math.abs(x * sin + z * cos - depth) > .009) continue
-      const along = (x - wall.origin[0]) * cos - (z - wall.origin[2]) * sin
-      const red = color.getX(i)
-      if (along < u[0] || along > u[1] || red >= light || red === 0) continue
-      const gain = light / red
-      color.setXYZ(i, light, Math.min(1, color.getY(i) * gain), Math.min(1, color.getZ(i) * gain))
-    }
-  }
-  color.needsUpdate = true
-}
-
-export function removeOldHallArt(hall) {
-  // GLTFLoader normalizes spaces and punctuation in node names.
-  const words = node => node.name.toLowerCase().replace(/[^a-z]+/g, ' ').trim()
-  const retired = hall.children.filter(node => node.name.startsWith('portal_') || words(node) === 'labels original works')
-  hall.remove(...retired)
-  const mountMeshes = new Set(['oak secondary joinery', 'recesses bronze and joints', 'brass ferrules and inlay'])
-  for (const mesh of hall.children.filter(node => mountMeshes.has(words(node)))) {
-    const geometry = mesh.geometry
-    if (!geometry?.index) continue
-    const { index, attributes: { position } } = geometry
-    const inside = (i, min, max) => position.getX(i) >= min[0] && position.getX(i) <= max[0] &&
-      position.getY(i) >= min[1] && position.getY(i) <= max[1] && position.getZ(i) >= min[2] && position.getZ(i) <= max[2]
-    const kept = []
-    for (let i = 0; i < index.count; i += 3) {
-      const triangle = [index.getX(i), index.getX(i + 1), index.getX(i + 2)]
-      if (!oldMounts.some(([min, max]) => triangle.every(j => inside(j, min, max)))) kept.push(...triangle)
-    }
-    geometry.setIndex(kept)
-  }
-  const limewash = hall.children.find(node => words(node) === 'lime exhibition walls')
-  if (limewash?.geometry) liftBakedFrameShadows(limewash.geometry)
-  return retired
 }

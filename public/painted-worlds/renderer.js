@@ -1,8 +1,8 @@
 import * as T from './vendor/three-gallery.js'
-import { createHallArt, getHallWallView, removeOldHallArt } from './hall-hanging.js'
+import { createHallArt, getHallOverview, getHallWallView } from './hall-hanging.js'
 
 const palettes = {
-  hall: { sky: 0xd9d5c9, hemisphere: 1.12, ground: 0xb9a184, key: 0xffeed6, power: 2.83, fill: 0xdce6ef, bounce: .64, sun: [-2.65, 8.5, 4.3], shadow: .57 },
+  hall: { sky: 0xd9d5c9, hemisphere: 1.12, ground: 0xb9a184, key: 0xffeed6, power: 2.83, fill: 0xdce6ef, bounce: .64, sun: [-5.1, 10.6, 3.8], shadow: .44 },
   orchard: { sky: 0xf7e8c6, hemisphere: 1.02, ground: 0x758c73, key: 0xffe7ac, power: 2.75, fill: 0xd5e6ca, bounce: .64, sun: [5.6, 8.1, -9.5] },
   stage: { sky: 0x2a0714, hemisphere: .52, ground: 0x79354a, key: 0xffddd1, power: 1.15, fill: 0xbacbde, bounce: .56, sun: [-3, 6, 3] }
 }
@@ -349,7 +349,7 @@ export function createExhibition(canvas, data, enterPainting) {
       disposeAssets([hallHangings])
       renderer.renderLists.dispose()
     }
-    hallHangings = entries.length ? createHallArt(entries, omitOpaqueShadowMaps) : null
+    hallHangings = entries.length ? createHallArt(entries, omitOpaqueShadowMaps, T) : null
     if (hallHangings) room.add(hallHangings)
     room.updateMatrixWorld(true)
     renderer.shadowMap.needsUpdate = true
@@ -467,7 +467,6 @@ export function createExhibition(canvas, data, enterPainting) {
     }
     pending = null
     room = new T.Group()
-    if (hall) disposeAssets(removeOldHallArt(primary))
     room.add(primary)
     if (statue) room.add(statue)
     const panorama = sky ?? environment
@@ -518,7 +517,7 @@ export function createExhibition(canvas, data, enterPainting) {
       fill.color.setHex(p.fill)
       fill.position.set(2.5, 3, 4)
       key.shadow.intensity = hall ? p.shadow : 1
-      radius = orchard ? 11 : 6
+      radius = orchard || hall ? 11 : 6
       shadowFar = 32
     } else {
       const look = { ...roomDefaults, ...data.rooms[id].look }
@@ -606,7 +605,9 @@ export function createExhibition(canvas, data, enterPainting) {
     if (paintingAt(event)) canvas.dataset.hit = 'painting'
     else delete canvas.dataset.hit
   })
+  let pendingPainting
   canvas.addEventListener('pointerdown', event => {
+    pendingPainting = undefined
     contacts.add(event.pointerId)
     start = contacts.size === 1 ? [event.clientX, event.clientY] : null
   })
@@ -616,8 +617,14 @@ export function createExhibition(canvas, data, enterPainting) {
     const origin = start
     start = null
     if (!origin || event.button !== 0 || world !== 'hall' || Math.hypot(event.clientX - origin[0], event.clientY - origin[1]) > 7) return
-    const id = paintingAt(event)
-    if (id) enterPainting(id)
+    pendingPainting = paintingAt(event)
+  })
+  // Finish the tap before replacing the hall. On touchscreens a compatibility
+  // click can otherwise land on the newly mounted back button.
+  canvas.addEventListener('click', () => {
+    const id = pendingPainting
+    pendingPainting = undefined
+    if (id && world === 'hall') enterPainting(id)
   })
   window.addEventListener('pagehide', event => {
     if (event.persisted) return
@@ -631,5 +638,6 @@ export function createExhibition(canvas, data, enterPainting) {
   })
   resize()
   return { show, setView, move, clear, hangPaintings,
-    hallView: wall => getHallWallView(wall, canvas.clientWidth / Math.max(1, canvas.clientHeight)) }
+    hallView: wall => getHallWallView(wall, canvas.clientWidth / Math.max(1, canvas.clientHeight)),
+    hallOverview: () => getHallOverview(canvas.clientWidth / Math.max(1, canvas.clientHeight)) }
 }

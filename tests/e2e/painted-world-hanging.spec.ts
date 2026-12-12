@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
-import { getHallWallView, layoutHallArt } from '../../public/painted-worlds/hall-hanging.js'
+import { getHallOverview, getHallWallView, layoutHallArt } from '../../public/painted-worlds/hall-hanging.js'
 import { PerspectiveCamera, Vector3 } from '../../public/painted-worlds/vendor/three-gallery.js'
 
 type Work = { id: string, year: number, art: { thumb: string } }
@@ -11,8 +11,8 @@ const worlds = new URL('../../public/painted-worlds/', import.meta.url)
 const registry: Work[] = JSON.parse(readFileSync(new URL('work-registry.json', worlds), 'utf8'))
 const documentPath = 'painted-worlds/index.html'
 
-async function artworkFor(year: number) {
-  return layoutHallArt(await Promise.all(registry.filter(work => work.year === year).map(async work => {
+async function artworkFor(year?: number) {
+  return layoutHallArt(await Promise.all(registry.filter(work => year === undefined || work.year === year).map(async work => {
     const { width, height } = await sharp(fileURLToPath(new URL(work.art.thumb, worlds))).metadata()
     return { work, width, height }
   })))
@@ -20,17 +20,18 @@ async function artworkFor(year: number) {
 
 async function waitForYear(page: Page, year: number) {
   await expect(page.locator('#scene')).toHaveAttribute('data-hanging-year', String(year), { timeout: 20_000 })
+  await expect(page.locator('#scene')).toHaveAttribute('data-hanging-count', '14', { timeout: 20_000 })
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'webgl')
 }
 
-async function paintingPoint(page: Page, item: Awaited<ReturnType<typeof artworkFor>>[number]) {
-  await page.locator('#hall-view').selectOption(item.wall)
+async function paintingPoint(page: Page, item: Awaited<ReturnType<typeof artworkFor>>[number], viewName: string = item.wall) {
+  await page.locator('#hall-view').selectOption(viewName)
   const canvas = page.locator('canvas')
   await canvas.scrollIntoViewIfNeeded()
   await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   const rect = (await canvas.boundingBox())!
   const aspect = rect.width / rect.height
-  const view = getHallWallView(item.wall, aspect)
+  const view = viewName === 'overview' ? getHallOverview(aspect) : getHallWallView(viewName, aspect)
   const camera = new PerspectiveCamera(view.fov, aspect, .035, 140)
   camera.position.fromArray(view.position)
   camera.lookAt(new Vector3().fromArray(view.target))
@@ -41,7 +42,23 @@ async function paintingPoint(page: Page, item: Awaited<ReturnType<typeof artwork
   return { x: rect.x + (1 + point.x) * rect.width / 2, y: rect.y + (1 - point.y) * rect.height / 2 }
 }
 
-test('changing year hangs the works in the same hall without loading room models', async ({ page }) => {
+test('all-year hanging is stable when laid out one year at a time', async () => {
+  const all = await artworkFor()
+  expect(all).toHaveLength(14)
+  const walls = new Map([[2024, 'west'], [2025, 'east'], [2026, 'rear']])
+  for (const [year, wall] of walls) {
+    const subset = await artworkFor(year)
+    expect(subset).toHaveLength(registry.filter(work => work.year === year).length)
+    for (const item of subset) {
+      const fromAll = all.find(other => other.work.id === item.work.id)
+      expect(fromAll).toBeDefined()
+      expect(item.wall).toBe(wall)
+      expect(fromAll).toMatchObject({ wall, width: item.width, height: item.height, yaw: item.yaw, position: item.position })
+    }
+  }
+})
+
+test('changing year focuses its wall while all fourteen paintings stay hung', async ({ page }) => {
   // The CI browser renders in software while other room tests run. Each
   // gallery load still uses waitForYear's own readiness deadline.
   test.setTimeout(90_000)
@@ -60,10 +77,12 @@ test('changing year hangs the works in the same hall without loading room models
   })
   await page.goto(documentPath)
   await waitForYear(page, 2026)
-  expect(artworks).toEqual(new Set(registry.filter(work => work.year === 2026).map(work => new URL(work.art.thumb, page.url()).href)))
-  for (const year of [2024, 2025, 2026]) {
+  await expect(page.locator('#hall-view')).toHaveValue('overview')
+  expect(artworks).toEqual(new Set(registry.map(work => new URL(work.art.thumb, page.url()).href)))
+  for (const [year, wall] of [[2024, 'west'], [2025, 'east'], [2026, 'rear']] as const) {
     await page.locator(`[data-year="${year}"]`).click()
     await waitForYear(page, year)
+    await expect(page.locator('#hall-view')).toHaveValue(wall)
     await expect(page.locator('[data-door]')).toHaveCount(registry.filter(work => work.year === year).length)
   }
   const restorations = await page.evaluate(() => Number(document.documentElement.dataset.hallRestorations ?? 0))
@@ -74,25 +93,43 @@ test('changing year hangs the works in the same hall without loading room models
   expect(artworks).toEqual(new Set(registry.map(work => new URL(work.art.thumb, page.url()).href)))
 })
 
-test('all fourteen physical paintings open their own rooms', async ({ page }) => {
+test('initial overview frames all fourteen paintings and opens each across years', async ({ page }) => {
   test.setTimeout(180_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(documentPath)
   await waitForYear(page, 2026)
-  for (const year of [2024, 2025, 2026]) {
-    await page.locator(`[data-year="${year}"]`).click()
-    const paintings = await artworkFor(year)
-    for (const painting of paintings) {
-      await waitForYear(page, year)
-      const point = await paintingPoint(page, painting)
-      await page.mouse.move(point.x, point.y)
-      await expect(page.locator('canvas')).toHaveAttribute('data-hit', 'painting')
-      await page.mouse.click(point.x, point.y)
-      await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
-      await page.locator('#back').click()
-      await waitForYear(page, year)
-      await expect(page.locator('#hall-view')).toHaveValue(painting.wall)
+  const paintings = await artworkFor()
+  await expect(page.locator('#hall-view')).toHaveValue('overview')
+  const canvas = page.locator('canvas')
+  const rect = (await canvas.boundingBox())!
+  const aspect = rect.width / rect.height
+  const view = getHallOverview(aspect)
+  const camera = new PerspectiveCamera(view.fov, aspect, .035, 140)
+  camera.position.fromArray(view.position)
+  camera.lookAt(new Vector3().fromArray(view.target))
+  camera.updateMatrixWorld()
+  for (const painting of paintings) {
+    const halfWidth = painting.width / 2 + .11
+    const halfHeight = painting.height / 2 + .11
+    for (const dx of [-halfWidth, halfWidth]) for (const dy of [-halfHeight, halfHeight]) {
+      const point = new Vector3(
+        painting.position[0] + Math.cos(painting.yaw) * dx,
+        painting.position[1] + dy,
+        painting.position[2] - Math.sin(painting.yaw) * dx
+      ).project(camera)
+      expect.soft(Math.abs(point.x), `${painting.work.id} horizontal frame edge`).toBeLessThan(1)
+      expect.soft(Math.abs(point.y), `${painting.work.id} vertical frame edge`).toBeLessThan(1)
     }
+  }
+  for (const painting of paintings) {
+    const point = await paintingPoint(page, painting, 'overview')
+    await page.mouse.move(point.x, point.y)
+    await expect(page.locator('canvas')).toHaveAttribute('data-hit', 'painting')
+    await page.mouse.click(point.x, point.y)
+    await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
+    await page.locator('#back').click()
+    await waitForYear(page, painting.work.year)
+    await expect(page.locator('#hall-view')).toHaveValue('overview')
   }
 })
 
@@ -100,7 +137,8 @@ test.describe('phone hall', () => {
   test.use({ hasTouch: true, isMobile: true })
 
   for (const [width, height] of [[320, 568], [390, 844]]) {
-    test(`${width}px shows the scene and first work row and supports tapping the wall`, async ({ page }) => {
+    test(`${width}px shows the scene and first work row and supports tapping all three walls`, async ({ page }) => {
+      test.setTimeout(120_000)
       await page.setViewportSize({ width, height })
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto(documentPath)
@@ -114,11 +152,21 @@ test.describe('phone hall', () => {
       expect(bounds.sceneBottom).toBeLessThan(bounds.rowTop)
       expect(bounds.rowBottom).toBeLessThanOrEqual(height)
 
-      const paintings = await artworkFor(2026)
-      const painting = paintings.find(item => item.work.id === (width === 320 ? 'orchard' : 'stage'))!
-      const point = await paintingPoint(page, painting)
-      await page.touchscreen.tap(point.x, point.y)
-      await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
+      const paintings = await artworkFor()
+      for (const [year, wall] of [[2024, 'west'], [2025, 'east'], [2026, 'rear']] as const) {
+        await page.locator(`[data-year="${year}"]`).click()
+        await waitForYear(page, year)
+        await expect(page.locator('#hall-view')).toHaveValue(wall)
+        for (const painting of paintings.filter(item => item.work.year === year)) {
+          const point = await paintingPoint(page, painting)
+          await page.touchscreen.tap(point.x, point.y)
+          await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
+          await expect(page.locator('#back')).toBeVisible()
+          await page.locator('#back').click()
+          await waitForYear(page, year)
+          await expect(page.locator('#hall-view')).toHaveValue(wall)
+        }
+      }
     })
   }
 })

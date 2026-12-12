@@ -261,6 +261,7 @@ canvas:focus-visible { outline-offset: -3px; }
 canvas[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
 .still { position: absolute; inset: 0; pointer-events: none; }
 .still img { object-fit: cover; }
+body[data-world="hall"] .still img { object-fit: contain; }
 .scene[data-preview="true"] .still img { object-fit: contain; }
 
 figcaption {
@@ -354,8 +355,7 @@ dialog p { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
     overflow-wrap: anywhere;
   }
   body[data-world="hall"] .room-heading { justify-content: start; gap: 8px; }
-  body[data-world="hall"] .scene { height: clamp(220px, 42svh, 420px); }
-  body[data-world="hall"] .still img { object-position: center 70%; }
+  body[data-world="hall"] .scene { height: clamp(200px, 68vw, 360px); }
   .room-index { margin-top: 8px; }
   .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .doors a { gap: 5px; padding: 8px 4px; }

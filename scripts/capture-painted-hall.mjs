@@ -19,14 +19,19 @@ try {
       reducedMotion: 'reduce'
     })
     await page.goto(target.href)
-    for (const year of years) {
-      await page.locator(`[data-year="${year}"]`).click()
-      await page.locator(`body[data-mode="webgl"] [data-hanging-year="${year}"]`).waitFor({ timeout: 30_000 })
+    await page.locator(`body[data-mode="webgl"] [data-hanging-count="${registry.length}"]`).waitFor({ timeout: 30_000 })
+    async function capture(stem) {
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
       const image = await page.locator('canvas').screenshot()
-      const stem = year === years.at(-1) ? 'hall' : `hall-${year}`
       const filename = `media/${stem}${mobile ? '-mobile' : ''}.webp`
       files.push([filename, await sharp(image).webp({ quality: 86 }).toBuffer()])
+    }
+    await capture('hall')
+    await page.locator('#sculpture').click()
+    await capture('figure')
+    for (const year of years.slice(0, -1)) {
+      await page.locator(`[data-year="${year}"]`).click()
+      await capture(`hall-${year}`)
     }
     await page.close()
   }
