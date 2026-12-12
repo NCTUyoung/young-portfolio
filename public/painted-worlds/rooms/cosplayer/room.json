@@ -28,8 +28,8 @@
         1.47,
         -0.06
       ],
-      "fov": 41,
-      "mobileFov": 51
+      "fov": 42,
+      "mobileFov": 50
     },
     {
       "label": "後排攝影者",
@@ -44,7 +44,7 @@
         1.44,
         -1.94
       ],
-      "fov": 44,
+      "fov": 43,
       "mobileFov": 48,
       "mobileTarget": [
         -0.85,
@@ -62,11 +62,11 @@
       ],
       "target": [
         0.02,
-        1.98,
+        2.192,
         -0.04
       ],
-      "fov": 39,
-      "mobileFov": 46
+      "fov": 51,
+      "mobileFov": 54
     }
   ],
   "look": {

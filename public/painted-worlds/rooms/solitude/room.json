@@ -22,42 +22,47 @@
         4.02
       ],
       "target": [
-        0.0,
-        0.93,
+        0.103,
+        0.932,
         0.82
       ],
-      "fov": 44,
-      "mobileFov": 52
+      "fov": 42,
+      "mobileFov": 59,
+      "mobileTarget": [
+        0.028,
+        0.935,
+        0.82
+      ]
     },
     {
-      "label": "座沿旁",
-      "description": "斜看托腮手、收折腿與跨到人行道的鞋，玻璃水珠與淺包分在不同深度。",
+      "label": "雨棚下的側臉",
+      "description": "從座沿斜看帽簷下的眼神、拂過頸側的手與細密的針織紋。",
       "position": [
-        2.69,
-        1.44,
-        2.97
+        2.207,
+        1.563,
+        2.82
       ],
       "target": [
-        0.0,
-        0.93,
-        0.8
+        -0.08,
+        1.213,
+        0.9
       ],
-      "fov": 46,
-      "mobileFov": 53
+      "fov": 36,
+      "mobileFov": 39
     }
   ],
   "look": {
-    "sky": "#8d999d",
+    "sky": "#98aabb",
     "fog": {
-      "color": "#8d999d",
-      "near": 5,
-      "far": 24
+      "color": "#98aabb",
+      "near": 4.6,
+      "far": 26
     },
     "key": "#e1ebef",
     "fill": "#b9c9da",
-    "ground": "#646e70",
-    "keyIntensity": 1.7,
-    "fillIntensity": 0.62,
-    "skyIntensity": 0.85
+    "ground": "#546478",
+    "keyIntensity": 1.36,
+    "fillIntensity": 0.56,
+    "skyIntensity": 0.65
   }
 }

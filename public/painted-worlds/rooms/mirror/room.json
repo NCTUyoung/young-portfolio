@@ -22,36 +22,36 @@
         2.28
       ],
       "target": [
-        0.26,
-        1.985,
-        0.01
+        0.196,
+        2.015,
+        0
       ],
-      "fov": 27,
+      "fov": 26,
       "mobileTarget": [
-        0.19,
-        1.98,
-        0.01
+        0.165,
+        2.027,
+        0
       ],
-      "mobileFov": 37
+      "mobileFov": 36
     },
     {
       "label": "指尖與檯面",
       "description": "從鏡側看彎指、前臂與檯面的前後距離，白百合在左側。",
       "position": [
-        -2.96,
-        2.46,
-        2.12
+        -2.92,
+        2.51,
+        2.41
       ],
       "target": [
-        0.29,
-        1.43,
-        0.23
+        0.13,
+        1.506,
+        0.18
       ],
-      "fov": 39,
+      "fov": 40,
       "mobileTarget": [
-        0.32,
-        1.45,
-        0.19
+        0.185,
+        1.513,
+        0.18
       ],
       "mobileFov": 45
     }
@@ -66,8 +66,8 @@
     "key": "#edf9ff",
     "fill": "#d7e7ff",
     "ground": "#68858d",
-    "keyIntensity": 1.78,
-    "fillIntensity": 0.96,
-    "skyIntensity": 1.2
+    "keyIntensity": 1.56,
+    "fillIntensity": 0.79,
+    "skyIntensity": 1.06
   }
 }

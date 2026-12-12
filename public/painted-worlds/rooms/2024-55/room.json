@@ -22,12 +22,17 @@
         4.86
       ],
       "target": [
-        -1.03,
-        1.76,
-        0.03
+        -0.91,
+        1.64,
+        -0.04
       ],
-      "fov": 40,
-      "mobileFov": 54
+      "fov": 36,
+      "mobileFov": 48,
+      "mobileTarget": [
+        -1.04,
+        1.67,
+        -0.04
+      ]
     },
     {
       "label": "臉與持紙",
@@ -38,16 +43,16 @@
         2.86
       ],
       "target": [
-        -1.28,
-        2.15,
-        -0.18
+        -1.243,
+        2.2,
+        -0.12
       ],
       "fov": 37,
-      "mobileFov": 45,
+      "mobileFov": 42,
       "mobileTarget": [
-        -1.07,
-        2.18,
-        -0.18
+        -1.235,
+        2.2,
+        -0.12
       ]
     }
   ],
@@ -60,10 +65,10 @@
     },
     "key": "#f8f4e9",
     "fill": "#dce9f4",
-    "ground": "#9caaa9",
-    "keyIntensity": 2.3,
-    "fillIntensity": 0.95,
-    "skyIntensity": 1.18,
+    "ground": "#97a4ab",
+    "keyIntensity": 2.04,
+    "fillIntensity": 0.85,
+    "skyIntensity": 1.08,
     "shadowIntensity": 0.56
   }
 }

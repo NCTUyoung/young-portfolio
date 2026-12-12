@@ -53,6 +53,7 @@ function disposeAssets(objects, extraTextures = []) {
 
 export function createExhibition(canvas, data, enterPainting) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  const textureAnisotropy = Math.max(1, Math.min(4, renderer.capabilities.getMaxAnisotropy()))
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6))
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
@@ -260,6 +261,9 @@ export function createExhibition(canvas, data, enterPainting) {
     group.traverse(node => {
       if (!node.isMesh) return
       const materials = [node.material].flat()
+      for (const material of materials) {
+        if (material.map) material.map.anisotropy = textureAnisotropy
+      }
       const soft = materials.some(material => material.transparent)
       node.castShadow = !soft && (id === 'hall' ? /beam|rafter|bench|lintel/i.test(node.name) : !/floor|terrain|road|dais|platform|ground/i.test(node.name))
       node.receiveShadow = !soft && id !== 'statue'
@@ -336,7 +340,7 @@ export function createExhibition(canvas, data, enterPainting) {
     const entries = works.flatMap((work, i) => {
       const texture = images[i]
       if (!texture) return []
-      texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy())
+      texture.anisotropy = textureAnisotropy
       const { naturalWidth: width, naturalHeight: height } = texture.image
       return [{ work, texture, width, height }]
     })

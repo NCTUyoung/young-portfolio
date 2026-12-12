@@ -29,7 +29,7 @@
         0.1
       ],
       "fov": 31.4,
-      "mobileFov": 32.8
+      "mobileFov": 33
     },
     {
       "label": "沿刃側看",
@@ -44,8 +44,8 @@
         1.71,
         0.1
       ],
-      "fov": 32.1,
-      "mobileFov": 33.1
+      "fov": 33,
+      "mobileFov": 35
     },
     {
       "label": "額前的手與髮絲",
@@ -56,12 +56,12 @@
         2.49
       ],
       "target": [
-        -0.3,
-        2.68,
+        -0.28,
+        2.684,
         0.02
       ],
-      "fov": 35,
-      "mobileFov": 41
+      "fov": 34,
+      "mobileFov": 40
     }
   ],
   "look": {
@@ -74,9 +74,9 @@
     "key": "#ffe9e3",
     "fill": "#9dccdf",
     "ground": "#212b3a",
-    "keyIntensity": 1.02,
-    "fillIntensity": 0.6,
-    "skyIntensity": 1.02,
+    "keyIntensity": 0.95,
+    "fillIntensity": 0.54,
+    "skyIntensity": 0.96,
     "shadowIntensity": 0.82
   }
 }

@@ -22,12 +22,12 @@
         3.68
       ],
       "target": [
-        -0.29,
-        1.95,
+        -0.28,
+        1.957,
         -0.32
       ],
       "fov": 31,
-      "mobileFov": 45.5,
+      "mobileFov": 42,
       "mobileTarget": [
         -0.31,
         1.885,
@@ -44,11 +44,11 @@
       ],
       "target": [
         -0.39,
-        1.39,
+        1.395,
         -0.32
       ],
-      "fov": 42.5,
-      "mobileFov": 52,
+      "fov": 41.5,
+      "mobileFov": 49,
       "mobileTarget": [
         -0.5,
         1.36,
@@ -66,9 +66,9 @@
     "key": "#fff1df",
     "fill": "#ffe4ce",
     "ground": "#9d7c78",
-    "keyIntensity": 1.94,
-    "fillIntensity": 1.7,
-    "skyIntensity": 1.23,
+    "keyIntensity": 1.81,
+    "fillIntensity": 1.55,
+    "skyIntensity": 1.14,
     "shadowIntensity": 0.52
   }
 }

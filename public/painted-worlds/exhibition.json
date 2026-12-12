@@ -141,33 +141,33 @@
             -9.19
           ],
           "target": [
-            0.195,
-            1.23,
+            0.18,
+            1.21,
             -7.73
           ],
-          "fov": 42,
-          "mobileFov": 56
+          "fov": 46,
+          "mobileFov": 55
         },
         {
           "label": "伸手採果",
           "description": "近看洛琪希帽簷下的表情，以及伸向低枝柑橘的手。",
           "position": [
-            0.37,
-            1.58,
-            -9.15
+            0.07,
+            1.44,
+            -8.99
           ],
           "target": [
-            0.1,
-            1.38,
+            0.068,
+            1.435,
             -7.74
           ],
           "mobileTarget": [
-            0.21,
-            1.425,
+            0.068,
+            1.44,
             -7.74
           ],
-          "fov": 36,
-          "mobileFov": 60
+          "fov": 35,
+          "mobileFov": 49
         },
         {
           "label": "從枝側看",
@@ -178,12 +178,12 @@
             -9.83
           ],
           "target": [
-            0.12,
-            1.12,
+            0.1,
+            1.015,
             -7.71
           ],
-          "fov": 43,
-          "mobileFov": 47
+          "fov": 46,
+          "mobileFov": 48
         }
       ],
       "stills": [
@@ -214,28 +214,28 @@
             3.28
           ],
           "target": [
-            0.04,
-            1.15,
+            0.035,
+            1.115,
             0.82
           ],
-          "fov": 45,
-          "mobileFov": 50
+          "fov": 46,
+          "mobileFov": 48
         },
         {
           "label": "持麥演唱",
           "description": "從前方近看歌手的唱姿、握住麥克風的手和帶交叉繫帶的長辮。",
           "position": [
-            0.88,
-            1.83,
-            2.13
+            0.73,
+            1.81,
+            2.2
           ],
           "target": [
             0.09,
-            1.69,
+            1.695,
             0.84
           ],
-          "fov": 34,
-          "mobileFov": 37
+          "fov": 32,
+          "mobileFov": 38
         },
         {
           "label": "側台回望",
@@ -247,11 +247,11 @@
           ],
           "target": [
             0.1,
-            1.17,
+            1.136,
             0.8
           ],
-          "fov": 46,
-          "mobileFov": 50
+          "fov": 49,
+          "mobileFov": 49
         }
       ],
       "stills": [
@@ -277,12 +277,17 @@
             4.86
           ],
           "target": [
-            -1.03,
-            1.76,
-            0.03
+            -0.91,
+            1.64,
+            -0.04
           ],
-          "fov": 40,
-          "mobileFov": 54
+          "fov": 36,
+          "mobileFov": 48,
+          "mobileTarget": [
+            -1.04,
+            1.67,
+            -0.04
+          ]
         },
         {
           "label": "臉與持紙",
@@ -293,16 +298,16 @@
             2.86
           ],
           "target": [
-            -1.28,
-            2.15,
-            -0.18
+            -1.243,
+            2.2,
+            -0.12
           ],
           "fov": 37,
-          "mobileFov": 45,
+          "mobileFov": 42,
           "mobileTarget": [
-            -1.07,
-            2.18,
-            -0.18
+            -1.235,
+            2.2,
+            -0.12
           ]
         }
       ],
@@ -323,10 +328,10 @@
         },
         "key": "#f8f4e9",
         "fill": "#dce9f4",
-        "ground": "#9caaa9",
-        "keyIntensity": 2.3,
-        "fillIntensity": 0.95,
-        "skyIntensity": 1.18,
+        "ground": "#97a4ab",
+        "keyIntensity": 2.04,
+        "fillIntensity": 0.85,
+        "skyIntensity": 1.08,
         "shadowIntensity": 0.56
       },
       "art": {
@@ -340,23 +345,23 @@
       "views": [
         {
           "label": "月台近望",
-          "description": "迎著暖燈近看仰望的雙眼、開掌和青灰羽領，右側車窗退進雪裡。",
+          "description": "迎著暖燈近看雙眼、開掌和青灰羽領，右側車窗退進雪裡。",
           "position": [
             -0.44,
             1.51,
             -0.1
           ],
           "target": [
-            -0.43,
-            1.46,
+            -0.5,
+            1.451,
             -1.29
           ],
-          "fov": 40,
-          "mobileFov": 59,
+          "fov": 41,
+          "mobileFov": 51,
           "mobileTarget": [
-            -0.63,
-            1.42,
-            -1.19
+            -0.54,
+            1.45,
+            -1.22
           ]
         },
         {
@@ -368,12 +373,12 @@
             0.38
           ],
           "target": [
-            -0.53,
-            0.94,
+            -0.54,
+            0.943,
             -1.18
           ],
-          "fov": 49,
-          "mobileFov": 54
+          "fov": 48,
+          "mobileFov": 51
         }
       ],
       "stills": [
@@ -391,12 +396,12 @@
           "near": 6.5,
           "far": 20
         },
-        "key": "#ffddba",
+        "key": "#ffe9d6",
         "fill": "#b1c6d3",
-        "ground": "#767d83",
-        "keyIntensity": 2.05,
-        "fillIntensity": 1.21,
-        "skyIntensity": 1.42
+        "ground": "#667389",
+        "keyIntensity": 1.55,
+        "fillIntensity": 1.06,
+        "skyIntensity": 1.04
       },
       "art": {
         "title": "23",
@@ -416,16 +421,16 @@
             4.85
           ],
           "target": [
-            -0.54,
-            2.1,
+            -0.68,
+            1.91,
             -0.08
           ],
-          "fov": 35,
-          "mobileFov": 60,
+          "fov": 39,
+          "mobileFov": 52,
           "mobileTarget": [
-            -0.66,
-            2.03,
-            -0.11
+            -0.937,
+            1.866,
+            -0.06
           ]
         },
         {
@@ -437,12 +442,12 @@
             3.54
           ],
           "target": [
-            -0.94,
-            2.02,
+            -1.03,
+            1.868,
             0.08
           ],
-          "fov": 37,
-          "mobileFov": 52
+          "fov": 45,
+          "mobileFov": 47
         },
         {
           "label": "花冠下的側臉",
@@ -453,12 +458,12 @@
             1.67
           ],
           "target": [
-            -1.23,
-            2.82,
+            -1.231,
+            2.81,
             0.24
           ],
-          "fov": 36,
-          "mobileFov": 40
+          "fov": 42,
+          "mobileFov": 46
         }
       ],
       "stills": [
@@ -481,9 +486,9 @@
         "key": "#fff1e2",
         "fill": "#ddf5fb",
         "ground": "#d0b8c0",
-        "keyIntensity": 1.99,
-        "fillIntensity": 0.82,
-        "skyIntensity": 1.17,
+        "keyIntensity": 1.81,
+        "fillIntensity": 0.78,
+        "skyIntensity": 1.08,
         "shadowIntensity": 0.4
       },
       "art": {
@@ -505,15 +510,15 @@
             6.19
           ],
           "target": [
-            -0.27,
-            2.96,
+            -0.23,
+            2.87,
             -0.9
           ],
-          "fov": 50,
-          "mobileFov": 67,
+          "fov": 51,
+          "mobileFov": 66,
           "mobileTarget": [
-            -0.27,
-            2.96,
+            -0.23,
+            2.84,
             -0.9
           ]
         },
@@ -527,11 +532,11 @@
           ],
           "target": [
             -0.08,
-            0.9,
+            0.975,
             -3.82
           ],
-          "fov": 48,
-          "mobileFov": 54,
+          "fov": 49,
+          "mobileFov": 56,
           "mobileTarget": [
             -0.08,
             0.9,
@@ -551,8 +556,8 @@
             1.69,
             3.59
           ],
-          "fov": 40,
-          "mobileFov": 43
+          "fov": 38,
+          "mobileFov": 41
         }
       ],
       "stills": [
@@ -598,12 +603,12 @@
             3.68
           ],
           "target": [
-            -0.29,
-            1.95,
+            -0.28,
+            1.957,
             -0.32
           ],
           "fov": 31,
-          "mobileFov": 45.5,
+          "mobileFov": 42,
           "mobileTarget": [
             -0.31,
             1.885,
@@ -620,11 +625,11 @@
           ],
           "target": [
             -0.39,
-            1.39,
+            1.395,
             -0.32
           ],
-          "fov": 42.5,
-          "mobileFov": 52,
+          "fov": 41.5,
+          "mobileFov": 49,
           "mobileTarget": [
             -0.5,
             1.36,
@@ -650,9 +655,9 @@
         "key": "#fff1df",
         "fill": "#ffe4ce",
         "ground": "#9d7c78",
-        "keyIntensity": 1.94,
-        "fillIntensity": 1.7,
-        "skyIntensity": 1.23,
+        "keyIntensity": 1.81,
+        "fillIntensity": 1.55,
+        "skyIntensity": 1.14,
         "shadowIntensity": 0.52
       },
       "art": {
@@ -673,28 +678,33 @@
             4.02
           ],
           "target": [
-            0,
-            0.93,
+            0.103,
+            0.932,
             0.82
           ],
-          "fov": 44,
-          "mobileFov": 52
+          "fov": 42,
+          "mobileFov": 59,
+          "mobileTarget": [
+            0.028,
+            0.935,
+            0.82
+          ]
         },
         {
-          "label": "座沿旁",
-          "description": "斜看托腮手、收折腿與跨到人行道的鞋，玻璃水珠與淺包分在不同深度。",
+          "label": "雨棚下的側臉",
+          "description": "從座沿斜看帽簷下的眼神、拂過頸側的手與細密的針織紋。",
           "position": [
-            2.69,
-            1.44,
-            2.97
+            2.207,
+            1.563,
+            2.82
           ],
           "target": [
-            0,
-            0.93,
-            0.8
+            -0.08,
+            1.213,
+            0.9
           ],
-          "fov": 46,
-          "mobileFov": 53
+          "fov": 36,
+          "mobileFov": 39
         }
       ],
       "stills": [
@@ -706,18 +716,18 @@
         "./rooms/solitude/view-1-mobile.webp"
       ],
       "look": {
-        "sky": "#8d999d",
+        "sky": "#98aabb",
         "fog": {
-          "color": "#8d999d",
-          "near": 5,
-          "far": 24
+          "color": "#98aabb",
+          "near": 4.6,
+          "far": 26
         },
         "key": "#e1ebef",
         "fill": "#b9c9da",
-        "ground": "#646e70",
-        "keyIntensity": 1.7,
-        "fillIntensity": 0.62,
-        "skyIntensity": 0.85
+        "ground": "#546478",
+        "keyIntensity": 1.36,
+        "fillIntensity": 0.56,
+        "skyIntensity": 0.65
       },
       "art": {
         "title": "孤独が描く美学",
@@ -811,36 +821,36 @@
             2.28
           ],
           "target": [
-            0.26,
-            1.985,
-            0.01
+            0.196,
+            2.015,
+            0
           ],
-          "fov": 27,
+          "fov": 26,
           "mobileTarget": [
-            0.19,
-            1.98,
-            0.01
+            0.165,
+            2.027,
+            0
           ],
-          "mobileFov": 37
+          "mobileFov": 36
         },
         {
           "label": "指尖與檯面",
           "description": "從鏡側看彎指、前臂與檯面的前後距離，白百合在左側。",
           "position": [
-            -2.96,
-            2.46,
-            2.12
+            -2.92,
+            2.51,
+            2.41
           ],
           "target": [
-            0.29,
-            1.43,
-            0.23
+            0.13,
+            1.506,
+            0.18
           ],
-          "fov": 39,
+          "fov": 40,
           "mobileTarget": [
-            0.32,
-            1.45,
-            0.19
+            0.185,
+            1.513,
+            0.18
           ],
           "mobileFov": 45
         }
@@ -863,9 +873,9 @@
         "key": "#edf9ff",
         "fill": "#d7e7ff",
         "ground": "#68858d",
-        "keyIntensity": 1.78,
-        "fillIntensity": 0.96,
-        "skyIntensity": 1.2
+        "keyIntensity": 1.56,
+        "fillIntensity": 0.79,
+        "skyIntensity": 1.06
       },
       "art": {
         "title": "鏡",
@@ -889,8 +899,8 @@
             1.55,
             -0.12
           ],
-          "fov": 47,
-          "mobileFov": 53
+          "fov": 45,
+          "mobileFov": 51
         },
         {
           "label": "兩腕與劍柄",
@@ -905,8 +915,8 @@
             2.17,
             -0.08
           ],
-          "fov": 31,
-          "mobileFov": 44,
+          "fov": 32,
+          "mobileFov": 42,
           "mobileTarget": [
             -0.04,
             2.19,
@@ -932,9 +942,9 @@
         "key": "#edf5ff",
         "fill": "#a191ff",
         "ground": "#231a43",
-        "keyIntensity": 2.1,
-        "fillIntensity": 0.96,
-        "skyIntensity": 0.57
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.89,
+        "skyIntensity": 0.53
       },
       "art": {
         "title": "鑽石",
@@ -958,8 +968,8 @@
             1.47,
             -0.06
           ],
-          "fov": 41,
-          "mobileFov": 51
+          "fov": 42,
+          "mobileFov": 50
         },
         {
           "label": "後排攝影者",
@@ -974,7 +984,7 @@
             1.44,
             -1.94
           ],
-          "fov": 44,
+          "fov": 43,
           "mobileFov": 48,
           "mobileTarget": [
             -0.85,
@@ -992,11 +1002,11 @@
           ],
           "target": [
             0.02,
-            1.98,
+            2.192,
             -0.04
           ],
-          "fov": 39,
-          "mobileFov": 46
+          "fov": 51,
+          "mobileFov": 54
         }
       ],
       "stills": [
@@ -1042,12 +1052,12 @@
             8.58
           ],
           "target": [
-            0.01,
-            0.48,
+            0.014,
+            0.471,
             2.3
           ],
-          "fov": 35,
-          "mobileFov": 47,
+          "fov": 34,
+          "mobileFov": 46,
           "mobileTarget": [
             0.22,
             0.2,
@@ -1065,11 +1075,11 @@
           ],
           "target": [
             0.31,
-            0.68,
+            0.702,
             4.48
           ],
-          "fov": 28,
-          "mobileFov": 37
+          "fov": 28.5,
+          "mobileFov": 35.5
         }
       ],
       "stills": [
@@ -1118,7 +1128,7 @@
             0.1
           ],
           "fov": 31.4,
-          "mobileFov": 32.8
+          "mobileFov": 33
         },
         {
           "label": "沿刃側看",
@@ -1133,8 +1143,8 @@
             1.71,
             0.1
           ],
-          "fov": 32.1,
-          "mobileFov": 33.1
+          "fov": 33,
+          "mobileFov": 35
         },
         {
           "label": "額前的手與髮絲",
@@ -1145,12 +1155,12 @@
             2.49
           ],
           "target": [
-            -0.3,
-            2.68,
+            -0.28,
+            2.684,
             0.02
           ],
-          "fov": 35,
-          "mobileFov": 41
+          "fov": 34,
+          "mobileFov": 40
         }
       ],
       "stills": [
@@ -1173,9 +1183,9 @@
         "key": "#ffe9e3",
         "fill": "#9dccdf",
         "ground": "#212b3a",
-        "keyIntensity": 1.02,
-        "fillIntensity": 0.6,
-        "skyIntensity": 1.02,
+        "keyIntensity": 0.95,
+        "fillIntensity": 0.54,
+        "skyIntensity": 0.96,
         "shadowIntensity": 0.82
       },
       "art": {
