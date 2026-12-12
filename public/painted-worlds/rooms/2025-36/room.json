@@ -57,17 +57,17 @@
     }
   ],
   "look": {
-    "sky": "#110a10",
+    "sky": "#150815",
     "fog": {
-      "color": "#110a10",
-      "near": 9,
-      "far": 32
+      "color": "#16091a",
+      "near": 3.0,
+      "far": 13.0
     },
-    "key": "#fff1e8",
-    "fill": "#b5bfd5",
-    "ground": "#6c575d",
-    "keyIntensity": 0.6,
-    "fillIntensity": 0.6,
-    "skyIntensity": 0.8
+    "key": "#fff1dc",
+    "fill": "#bbcdff",
+    "ground": "#51283d",
+    "keyIntensity": 0.69,
+    "fillIntensity": 0.41,
+    "skyIntensity": 0.62
   }
 }

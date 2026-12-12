@@ -126,6 +126,8 @@ export function createExhibition(canvas, data, enterPainting) {
   let visitorHands = null
   let visitorFacing = 0
   let handsLowered = 0
+  let twinsLighting = null
+  let dustTimer = 0
   let frame = 0
   let room = null
   let world = ''
@@ -141,6 +143,7 @@ export function createExhibition(canvas, data, enterPainting) {
   }
   function render(time) {
     frame = 0
+    clearTimeout(dustTimer)
     if (travel) {
       const t = Math.min(1, (time - travel.time) / 680)
       const ease = t * t * (3 - 2 * t)
@@ -214,8 +217,12 @@ export function createExhibition(canvas, data, enterPainting) {
       visitorHands.translateX(.14 * turn)
       visitorHands.translateY(-2.4 * handsLowered - .28 * turn)
     }
+    if (twinsLighting?.update(displayCamera, time, reduced.matches)) renderer.shadowMap.needsUpdate = true
     renderer.render(scene, displayCamera)
     if (travel) draw()
+    else if (twinsLighting && !reduced.matches && !document.hidden) {
+      dustTimer = setTimeout(draw, 100)
+    }
   }
   function resize() {
     const { width, height } = canvas.getBoundingClientRect()
@@ -240,6 +247,7 @@ export function createExhibition(canvas, data, enterPainting) {
   }
   orbit.addEventListener('start', interruptTravel)
   document.addEventListener('visibilitychange', draw)
+  reduced.addEventListener('change', draw)
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault()
     lost = true
@@ -358,6 +366,8 @@ export function createExhibition(canvas, data, enterPainting) {
   }
 
   function clear() {
+    clearTimeout(dustTimer)
+    twinsLighting = null
     pending?.abort()
     pending = null
     pendingHangings?.abort()
@@ -456,9 +466,10 @@ export function createExhibition(canvas, data, enterPainting) {
     const loaded = await Promise.allSettled([
       model(id, signal), hall ? model('statue', signal) : null,
       loadTexture(reflection, signal, 'environment'), orchard ? loadTexture(data.canopyLight, signal) : null,
-      orchard && data.sky !== reflection ? loadTexture(data.sky, signal) : null
+      orchard && data.sky !== reflection ? loadTexture(data.sky, signal) : null,
+      id === '2025-36' ? import('./rooms/2025-36/light.js') : null
     ])
-    const [primary, statue, environment, sunflecks, sky] = loaded.map(result => result.value)
+    const [primary, statue, environment, sunflecks, sky, lighting] = loaded.map(result => result.value)
     if (signal.aborted || !primary || (hall && !statue)) {
       disposeAssets([primary, statue], [environment, sunflecks, sky])
       if (signal.aborted) return false
@@ -468,6 +479,7 @@ export function createExhibition(canvas, data, enterPainting) {
     pending = null
     room = new T.Group()
     room.add(primary)
+    if (lighting) twinsLighting = lighting.lightTwins(room, primary)
     if (statue) room.add(statue)
     const panorama = sky ?? environment
     if (orchard && panorama) room.add(skyDome(panorama))
@@ -633,6 +645,7 @@ export function createExhibition(canvas, data, enterPainting) {
     observer.disconnect()
     orbit.dispose()
     document.removeEventListener('visibilitychange', draw)
+    reduced.removeEventListener('change', draw)
     key.shadow.dispose()
     renderer.dispose()
   })
