@@ -11,6 +11,16 @@ const worlds = new URL('../../public/painted-worlds/', import.meta.url)
 const registry: Work[] = JSON.parse(readFileSync(new URL('work-registry.json', worlds), 'utf8'))
 const documentPath = 'painted-worlds/index.html'
 
+// The atlas tests load every room in WebGL. Distribute the additional physical
+// frame → room → hall trips across three viewports instead of decoding every
+// room and the entire hall three times on the same software GPU.
+// PLAYWRIGHT_FULL_HALL=1 repeats every trip at every size for visual releases.
+const fullHall = process.env.PLAYWRIGHT_FULL_HALL === '1'
+const viewports = ['desktop', 320, 390] as const
+function tripsFor(viewport: typeof viewports[number]) {
+  return new Set(registry.filter((_, i) => fullHall || viewports[i % viewports.length] === viewport).map(work => work.id))
+}
+
 async function artworkFor(year?: number) {
   return layoutHallArt(await Promise.all(registry.filter(work => year === undefined || work.year === year).map(async work => {
     const { width, height } = await sharp(fileURLToPath(new URL(work.art.thumb, worlds))).metadata()
@@ -24,11 +34,9 @@ async function waitForYear(page: Page, year: number) {
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'webgl')
 }
 
-async function paintingPoint(page: Page, item: Awaited<ReturnType<typeof artworkFor>>[number], viewName: string = item.wall) {
-  await page.locator('#hall-view').selectOption(viewName)
+async function projection(page: Page, viewName: string) {
   const canvas = page.locator('canvas')
   await canvas.scrollIntoViewIfNeeded()
-  await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
   const rect = (await canvas.boundingBox())!
   const aspect = rect.width / rect.height
   const view = viewName === 'overview' ? getHallOverview(aspect) : getHallWallView(viewName, aspect)
@@ -36,18 +44,26 @@ async function paintingPoint(page: Page, item: Awaited<ReturnType<typeof artwork
   camera.position.fromArray(view.position)
   camera.lookAt(new Vector3().fromArray(view.target))
   camera.updateMatrixWorld()
-  const point = new Vector3().fromArray(item.position).project(camera)
-  expect(Math.abs(point.x)).toBeLessThan(1)
-  expect(Math.abs(point.y)).toBeLessThan(1)
-  return { x: rect.x + (1 + point.x) * rect.width / 2, y: rect.y + (1 - point.y) * rect.height / 2 }
+  function pointFor(position: number[]) {
+    const point = new Vector3().fromArray(position).project(camera)
+    expect(Math.abs(point.x)).toBeLessThan(1)
+    expect(Math.abs(point.y)).toBeLessThan(1)
+    return { x: rect.x + (1 + point.x) * rect.width / 2, y: rect.y + (1 - point.y) * rect.height / 2 }
+  }
+  return { camera, pointFor }
 }
 
 test('all-year hanging is stable when laid out one year at a time', async () => {
   const all = await artworkFor()
   expect(all).toHaveLength(14)
   const walls = new Map([[2024, 'west'], [2025, 'east'], [2026, 'rear']])
+  const trips = viewports.map(tripsFor)
+  for (const { id } of registry) {
+    expect(trips.filter(ids => ids.has(id)), id).toHaveLength(fullHall ? viewports.length : 1)
+  }
   for (const [year, wall] of walls) {
     const subset = await artworkFor(year)
+    for (const ids of trips) expect(subset.some(item => ids.has(item.work.id)), String(year)).toBe(true)
     expect(subset).toHaveLength(registry.filter(work => work.year === year).length)
     for (const item of subset) {
       const fromAll = all.find(other => other.work.id === item.work.id)
@@ -93,21 +109,15 @@ test('changing year focuses its wall while all fourteen paintings stay hung', as
   expect(artworks).toEqual(new Set(registry.map(work => new URL(work.art.thumb, page.url()).href)))
 })
 
-test('initial overview frames all fourteen paintings and opens each across years', async ({ page }) => {
+test('initial overview frames all fourteen paintings and opens rooms across years', async ({ page }) => {
   test.setTimeout(180_000)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto(documentPath)
   await waitForYear(page, 2026)
   const paintings = await artworkFor()
   await expect(page.locator('#hall-view')).toHaveValue('overview')
-  const canvas = page.locator('canvas')
-  const rect = (await canvas.boundingBox())!
-  const aspect = rect.width / rect.height
-  const view = getHallOverview(aspect)
-  const camera = new PerspectiveCamera(view.fov, aspect, .035, 140)
-  camera.position.fromArray(view.position)
-  camera.lookAt(new Vector3().fromArray(view.target))
-  camera.updateMatrixWorld()
+  const { camera, pointFor } = await projection(page, 'overview')
+  const trips = tripsFor('desktop')
   for (const painting of paintings) {
     const halfWidth = painting.width / 2 + .11
     const halfHeight = painting.height / 2 + .11
@@ -122,9 +132,10 @@ test('initial overview frames all fourteen paintings and opens each across years
     }
   }
   for (const painting of paintings) {
-    const point = await paintingPoint(page, painting, 'overview')
+    const point = pointFor(painting.position)
     await page.mouse.move(point.x, point.y)
     await expect(page.locator('canvas')).toHaveAttribute('data-hit', 'painting')
+    if (!trips.has(painting.work.id)) continue
     await page.mouse.click(point.x, point.y)
     await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
     await page.locator('#back').click()
@@ -136,7 +147,7 @@ test('initial overview frames all fourteen paintings and opens each across years
 test.describe('phone hall', () => {
   test.use({ hasTouch: true, isMobile: true })
 
-  for (const [width, height] of [[320, 568], [390, 844]]) {
+  for (const [width, height] of [[320, 568], [390, 844]] as const) {
     test(`${width}px shows the scene and first work row and supports tapping all three walls`, async ({ page }) => {
       test.setTimeout(120_000)
       await page.setViewportSize({ width, height })
@@ -153,12 +164,15 @@ test.describe('phone hall', () => {
       expect(bounds.rowBottom).toBeLessThanOrEqual(height)
 
       const paintings = await artworkFor()
+      const trips = tripsFor(width)
       for (const [year, wall] of [[2024, 'west'], [2025, 'east'], [2026, 'rear']] as const) {
         await page.locator(`[data-year="${year}"]`).click()
         await waitForYear(page, year)
         await expect(page.locator('#hall-view')).toHaveValue(wall)
+        const { pointFor } = await projection(page, wall)
         for (const painting of paintings.filter(item => item.work.year === year)) {
-          const point = await paintingPoint(page, painting)
+          const point = pointFor(painting.position)
+          if (!trips.has(painting.work.id)) continue
           await page.touchscreen.tap(point.x, point.y)
           await expect(page.locator('body')).toHaveAttribute('data-world', painting.work.id)
           await expect(page.locator('#back')).toBeVisible()

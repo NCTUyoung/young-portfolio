@@ -121,6 +121,7 @@ test('the in-page painted world fills the viewport and fullscreen remains user c
 
 test('the embedded orchard scene fills its frame at desktop, narrow, and native fullscreen sizes', async ({ page }) => {
   test.setTimeout(90_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('./')
   await waitForSiteHydration(page)
   await page.getByRole('link', { name: '逛 3D 迴廊', exact: true }).click()

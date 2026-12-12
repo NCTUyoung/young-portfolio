@@ -27,7 +27,9 @@ export default defineConfig({
     baseURL: 'http://localhost:3000/young-portfolio/',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure'
+    // Encoding passing tests competes with Chromium's software WebGL on CI.
+    // Keep failure screenshots and capture both video and trace on retry.
+    video: process.env.CI ? 'on-first-retry' : 'retain-on-failure'
   },
 
   projects: [
