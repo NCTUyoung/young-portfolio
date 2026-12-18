@@ -79,15 +79,42 @@ const compositeShader = `
   }
 `
 
-export function ambientContact(renderer) {
+export function ambientContact(renderer, software = false) {
   const viewport = new T.Vector2()
   const target = new T.WebGLRenderTarget(1, 1, {
-    depthTexture: new T.DepthTexture(1, 1), samples: Math.min(4, renderer.capabilities.maxSamples),
+    depthTexture: software ? null : new T.DepthTexture(1, 1), samples: software ? 0 : Math.min(4, renderer.capabilities.maxSamples),
     colorSpace: T.SRGBColorSpace, internalFormat: 'RGBA8'
   })
   // Match Three's display-target path. This preserves ACES for lit surfaces and
   // leaves authored sRGB illustrations and additive light shaders untouched.
   target.isXRRenderTarget = true
+  // On a CPU rasterizer, multisampling the entire room can take seconds.
+  // Use a single sample during camera motion and restore native AA at rest.
+  if (software) {
+    const copy = new T.ShaderMaterial({
+      uniforms: { artwork: { value: target.texture } }, vertexShader,
+      fragmentShader: 'varying vec2 coord; uniform sampler2D artwork; void main() { gl_FragColor = texture2D(artwork, coord); }',
+      depthTest: false, depthWrite: false
+    })
+    const output = new T.Mesh(new T.PlaneGeometry(2, 2), copy)
+    output.frustumCulled = false
+    return {
+      render(scene, camera, id, moving) {
+        if (!moving) return renderer.render(scene, camera)
+        renderer.getDrawingBufferSize(viewport)
+        target.setSize(Math.max(1, Math.round(viewport.x * .8)), Math.max(1, Math.round(viewport.y * .8)))
+        renderer.setRenderTarget(target)
+        renderer.render(scene, camera)
+        renderer.setRenderTarget(null)
+        renderer.render(output, camera)
+      },
+      dispose() {
+        output.geometry.dispose()
+        copy.dispose()
+        target.dispose()
+      }
+    }
+  }
   const aoTarget = new T.WebGLRenderTarget(1, 1, { internalFormat: 'RGBA8' })
   const uniforms = {
     depths: { value: target.depthTexture },

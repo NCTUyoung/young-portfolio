@@ -105,7 +105,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   renderer.shadowMap.autoUpdate = false
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene()
-  const contact = software ? null : ambientContact(renderer)
+  const contact = ambientContact(renderer, software)
   const camera = new T.PerspectiveCamera(52, 1, .035, 140)
   // Keep orbit input at its requested radius while the displayed lens clears scenery.
   const displayCamera = camera.clone()
@@ -448,16 +448,14 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     }
     if (effects?.detail?.update?.(displayCamera, time, reduced.matches, discovery?.amount ?? 0)) renderer.shadowMap.needsUpdate = true
     effects?.tide?.reflect?.(renderer, scene, displayCamera, time, reduced.matches || !!snapshot)
-    if (contact) {
-      if (hasView && !lastView.equals(displayCamera.matrixWorld)) {
-        movingUntil = time + 85
-        clearTimeout(refineTimer)
-        refineTimer = setTimeout(draw, 120)
-      }
-      lastView.copy(displayCamera.matrixWorld)
-      hasView = true
-      contact.render(scene, displayCamera, world, !snapshot && time < movingUntil)
-    } else renderer.render(scene, displayCamera)
+    if (hasView && !lastView.equals(displayCamera.matrixWorld)) {
+      movingUntil = time + 85
+      clearTimeout(refineTimer)
+      refineTimer = setTimeout(draw, 120)
+    }
+    lastView.copy(displayCamera.matrixWorld)
+    hasView = true
+    contact.render(scene, displayCamera, world, !snapshot && time < movingUntil)
     // Read the freshly rendered buffer before the browser releases it.
     if (snapshot) {
       const capture = snapshot
@@ -1073,7 +1071,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     document.removeEventListener('visibilitychange', draw)
     reduced.removeEventListener('change', draw)
     key.shadow.dispose()
-    contact?.dispose()
+    contact.dispose()
     renderer.dispose()
   })
   resize()
