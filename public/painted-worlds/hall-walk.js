@@ -128,7 +128,11 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
     }
     const direction = keyDirections[event.code]
     if (!direction) return
-    pressed.add(direction)
+    // Integrate up to each edge so a press between two slow frames still moves.
+    if (!pressed.has(direction)) {
+      update(event.timeStamp)
+      pressed.add(direction)
+    }
     event.preventDefault()
     draw()
   }
@@ -136,7 +140,10 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   function keyUp(event) {
     if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') shifted = false
     const direction = keyDirections[event.code]
-    if (direction) pressed.delete(direction)
+    if (pressed.has(direction)) {
+      update(event.timeStamp)
+      pressed.delete(direction)
+    }
   }
 
   function pointerDown(event) {
@@ -177,6 +184,7 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   }
 
   function updateStick(event) {
+    update(event.timeStamp)
     const rect = stick.getBoundingClientRect()
     const radius = Math.max(1, Math.min(rect.width, rect.height) * .34)
     let dx = event.clientX - rect.left - rect.width / 2
@@ -209,6 +217,7 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   function stickEnd(event) {
     if (stickPointer !== event.pointerId) return
     event.stopPropagation()
+    update(event.timeStamp)
     stickPointer = null
     stickX = stickY = 0
     stick.style.setProperty('--stick-x', '0px')
@@ -247,6 +256,11 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
 
   function update(time) {
     if (!active) return
+    // A queued animation frame can predate the last keyboard or pointer event.
+    if (lastTime !== null && time < lastTime) {
+      draw()
+      return
+    }
     const dt = lastTime === null ? 0 : clamp((time - lastTime) / 1000, 0, .06)
     lastTime = time
     const turning = Number(pressed.has('turnLeft')) - Number(pressed.has('turnRight'))

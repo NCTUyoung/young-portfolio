@@ -79,14 +79,14 @@ function disposeAssets(objects, extraTextures = []) {
 
 export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-  const textureAnisotropy = Math.max(1, Math.min(4, renderer.capabilities.getMaxAnisotropy()))
   // Rasterizing the multisample depth and AO passes on a CPU can stall input
   // for seconds. Keep the actual 3D scene and lighting on that path.
   const gl = renderer.getContext()
   const info = gl.getExtension('WEBGL_debug_renderer_info')
   const software = !!info && /SwiftShader|llvmpipe|Software Rasterizer|Microsoft Basic Render/i.test(
     gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, software ? .8 : 1.6))
+  const textureAnisotropy = software ? 1 : Math.max(1, Math.min(4, renderer.capabilities.getMaxAnisotropy()))
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, software ? .6 : 1.6))
   renderer.outputColorSpace = T.SRGBColorSpace
   renderer.toneMapping = T.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
@@ -167,6 +167,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   let effects = null
   let lightTimer = 0
   let frame = 0
+  let submitted = null
   let room = null
   let world = ''
   let closeupLighting = false
@@ -246,6 +247,16 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     frame = 0
     clearTimeout(lightTimer)
     if (walker.active) walker.update(time)
+    // CPU WebGL can take longer than a display refresh to rasterize the hall.
+    // Coalesce input while it finishes instead of queuing stale camera views.
+    if (submitted) {
+      if (gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED) {
+        draw()
+        return
+      }
+      gl.deleteSync(submitted)
+      submitted = null
+    }
     if (travel) {
       const t = Math.min(1, (time - travel.time) / 680)
       const ease = t * t * (3 - 2 * t)
@@ -377,6 +388,10 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     effects?.tide?.reflect?.(renderer, scene, displayCamera)
     if (contact) contact.render(scene, displayCamera, world)
     else renderer.render(scene, displayCamera)
+    if (software && world === 'hall') {
+      submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+      gl.flush()
+    }
     if (travel) draw()
     else if (effects?.animated && !reduced.matches && !document.hidden) {
       if ((effects.tide || effects.garden || world === '2022-08-13') && !software) draw()
@@ -567,6 +582,8 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     travel = null
     cancelAnimationFrame(frame)
     frame = 0
+    if (submitted) gl.deleteSync(submitted)
+    submitted = null
     contacts.clear()
     start = null
     if (!room) return
@@ -820,7 +837,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       const fx = roomLight(room)
       const context = { id, room, primary, key, fill, hemi, fx, artwork }
       const rig = lighting(context)
-      finishMuseum(context)
+      finishMuseum(context, software)
       const tide = tidalWater(context, software)
       effects = { fx, rig, tide, garden: country, animated: country || fx.animated || rig?.animated || tide?.animated }
     } else if (!restored) {

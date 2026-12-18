@@ -3,11 +3,13 @@ import assert from 'node:assert/strict'
 import { constrainHallPosition, createHallWalk } from '../public/painted-worlds/hall-walk.js'
 
 class Target {
-  addEventListener() {}
-  removeEventListener() {}
+  listeners = new Map()
+  addEventListener(name, fn) { this.listeners.set(name, fn) }
+  removeEventListener(name) { this.listeners.delete(name) }
 }
 
 globalThis.window = new Target()
+globalThis.Element = class {}
 globalThis.document = Object.assign(new Target(), { hidden: false })
 
 const camera = () => ({
@@ -45,6 +47,23 @@ test('large frame gaps cannot tunnel through sculpture or hall wall', () => {
   assert.ok(p.z >= 1.3 - 1e-8)
   walk.stop()
   assert.equal(walk.active, false)
+  walk.dispose()
+})
+
+test('movement and turns survive presses between slow frames without double-counting', () => {
+  const walk = createHallWalk({ camera: camera(), canvas: new Target(), draw() {} })
+  const key = (action, code, timeStamp) => window.listeners.get(action)({ code, timeStamp, preventDefault() {} })
+  walk.start({ x: 0, z: 3, yaw: 0, pitch: 0 })
+  walk.update(0)
+  key('keydown', 'KeyW', 200)
+  key('keyup', 'KeyW', 240)
+  assert.ok(Math.abs(walk.pose().z - 2.9) < 1e-6)
+  key('keydown', 'KeyQ', 280)
+  walk.update(270)
+  key('keyup', 'KeyQ', 320)
+  walk.update(600)
+  assert.ok(Math.abs(walk.pose().yaw - .068) < 1e-6)
+  assert.ok(Math.abs(walk.pose().z - 2.9) < 1e-6)
   walk.dispose()
 })
 

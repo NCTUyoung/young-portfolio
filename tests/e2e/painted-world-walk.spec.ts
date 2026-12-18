@@ -31,7 +31,7 @@ test('walking starts immediately, WASD and drag move, Escape toggles the full-sc
   const rect = (await page.locator('canvas').boundingBox())!
   await page.mouse.move(rect.x + rect.width * .5, rect.y + rect.height * .5)
   await page.mouse.down()
-  await page.mouse.move(rect.x + rect.width * .65, rect.y + rect.height * .5, { steps: 8 })
+  await page.mouse.move(rect.x + rect.width * .65, rect.y + rect.height * .5, { steps: 3 })
   await page.mouse.up()
   const turned = await walkState(page)
   expect(Math.abs(turned.yaw - moved.yaw)).toBeGreaterThan(.02)
@@ -97,12 +97,10 @@ test('entering a painting from the walk reticle returns to the same pose', async
   // A short key press may fall entirely between two software-rendered frames.
   // Turn with Q, then aim at the central painting with a real pointer drag.
   await page.keyboard.down('q')
-  try {
-    await expect.poll(async () => (await walkState(page)).yaw, { timeout: 12_000 }).toBeGreaterThan(.1)
-  } finally {
-    await page.keyboard.up('q')
-  }
+  await page.waitForTimeout(160)
+  await page.keyboard.up('q')
   const pose = await walkState(page)
+  expect(pose.yaw).toBeGreaterThan(.1)
   const rect = (await page.locator('canvas').boundingBox())!
   const [x, , z] = getHallWallView('2021', rect.width / rect.height).target
   const yaw = Math.atan2(pose.x - x, pose.z - z)

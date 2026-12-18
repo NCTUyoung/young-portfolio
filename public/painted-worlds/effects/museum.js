@@ -171,7 +171,7 @@ function grain(material, map, kind) {
   material.customProgramCacheKey = () => cache + '-mineral-' + kind
 }
 
-export function finishMuseum({ id, room, artwork }) {
+export function finishMuseum({ id, room, artwork }, software = false) {
   const hall = id === 'hall'
   if (hall) {
     const vase = room.getObjectByName('bouquet')
@@ -218,7 +218,7 @@ export function finishMuseum({ id, room, artwork }) {
     const map = artwork[name]
     if (!map) continue
     map.wrapS = map.wrapT = 1002 // MirroredRepeatWrapping
-    map.anisotropy = 4
+    map.anisotropy = software ? 1 : 4
   }
   const seen = new Set()
   room.traverse(node => {
