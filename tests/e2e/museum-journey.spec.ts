@@ -219,6 +219,8 @@ test('direct header links reach each hall and Back restores the visited room', a
 })
 
 test('Back closes 3D when leaving the page and restores the previous gallery query', async ({ page }) => {
+  // The two gallery navigations and software WebGL startup share the same test budget.
+  test.setTimeout(90_000)
   await page.goto('gallery/digital/?keep=collection')
   await waitForSiteHydration(page)
   const previousRoomUrl = page.url()

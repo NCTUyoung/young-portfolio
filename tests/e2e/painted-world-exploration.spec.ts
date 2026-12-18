@@ -47,8 +47,10 @@ test('walk a miniature, light a detail, make a print and recover the selected vi
 })
 
 test('a touch visitor can explore, turn and reset on a narrow screen', async ({ browser }) => {
-  test.setTimeout(60_000)
-  const page = await browser.newPage({ viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true })
+  test.setTimeout(90_000)
+  const page = await browser.newPage({
+    viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce'
+  })
   try {
     await page.goto('painted-worlds/index.html#2024-28')
     await page.locator('#explore').tap()

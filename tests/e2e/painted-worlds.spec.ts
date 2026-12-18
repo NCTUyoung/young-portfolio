@@ -125,6 +125,7 @@ test('the homepage dialog opens both rooms and their original artworks without l
 })
 
 test('the in-page painted world fills the viewport and fullscreen remains user controlled', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('./')
   await waitForSiteHydration(page)
   const opener = page.getByRole('link', { name: '逛 3D 迴廊', exact: true })
@@ -150,7 +151,7 @@ test('the in-page painted world fills the viewport and fullscreen remains user c
     await expect(hall.locator('#scene')).toHaveAttribute('data-walking', 'true', { timeout: 30_000 })
     await hall.locator('canvas').focus()
     await page.keyboard.press('Escape')
-    await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull()
+    await expect.poll(() => page.evaluate(() => document.fullscreenElement), { timeout: 15_000 }).toBeNull()
     await expect(hall.locator('#guide')).toBeHidden()
     await expect(dialog).toBeVisible()
 

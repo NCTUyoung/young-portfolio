@@ -277,7 +277,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     frame = 0
     clearTimeout(lightTimer)
     if (walker.active) walker.update(time)
-    // CPU WebGL can take longer than a display refresh to rasterize the hall.
+    // CPU WebGL can take longer than a display refresh to rasterize a scene.
     // Coalesce input while it finishes instead of queuing stale camera views.
     if (submitted) {
       if (gl.clientWaitSync(submitted, 0, 0) === gl.TIMEOUT_EXPIRED) {
@@ -426,7 +426,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       const goal = Number(d.active)
       const delta = Math.min(.1, Math.max(0, time - d.time) / 1000)
       d.time = time
-      d.amount = reduced.matches ? goal : T.MathUtils.lerp(d.amount, goal, 1 - Math.exp(-delta * 6))
+      d.amount = reduced.matches || software ? goal : T.MathUtils.lerp(d.amount, goal, 1 - Math.exp(-delta * 6))
       fading = Math.abs(d.amount - goal) > .003
       if (!fading) d.amount = goal
       d.lamp.intensity = d.power * d.amount
@@ -443,12 +443,14 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       snapshot = null
       capture(canvas)
     }
-    if (software && world === 'hall') {
+    if (software) {
       submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
       gl.flush()
     }
     if (travel || fading) draw()
-    else if (effects?.animated && !reduced.matches && !document.hidden) {
+    // Keep the software-rendered hall responsive to walking, focus and fullscreen.
+    // Its skylight still updates with the camera, without redrawing an idle hall.
+    else if (effects?.animated && !reduced.matches && !document.hidden && !(software && world === 'hall')) {
       if ((effects.tide || effects.garden || world === '2022-08-13') && !software) draw()
       else lightTimer = setTimeout(draw, software ? 160 : 40)
     }
