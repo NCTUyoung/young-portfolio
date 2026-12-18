@@ -1,0 +1,64 @@
+{
+  "id": "2023-31",
+  "year": 2023,
+  "workId": "digital-gallery/2023年電繪作品/31",
+  "title": "鏡頭之外",
+  "model": "./rooms/2023-31/scene.glb",
+  "stills": [
+    "./rooms/2023-31/view-0.webp",
+    "./rooms/2023-31/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2023-31/view-0-mobile.webp",
+    "./rooms/2023-31/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "攝影師的行囊",
+      "description": "從相機和器材包之間看向坐著的攝影者。",
+      "position": [
+        0.283,
+        1.088,
+        3.465
+      ],
+      "target": [
+        0,
+        0.794,
+        0
+      ],
+      "fov": 32,
+      "mobileFov": 49
+    },
+    {
+      "label": "鏡框",
+      "description": "沿著相機背帶，靠近眼鏡與抬起的手。",
+      "position": [
+        -0.65,
+        1.475,
+        1.674
+      ],
+      "target": [
+        -0.117,
+        1.201,
+        0
+      ],
+      "fov": 31,
+      "mobileFov": 40
+    }
+  ],
+  "look": {
+    "sky": "#d8bd92",
+    "fog": {
+      "color": "#d8bd92",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff0dc",
+    "fill": "#e1f2ff",
+    "ground": "#eac9b6",
+    "keyIntensity": 1.9,
+    "fillIntensity": 0.76,
+    "skyIntensity": 1.15,
+    "shadowIntensity": 0.51
+  }
+}

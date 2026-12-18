@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { expectPaintedWorldDialog } from './painted-world-dialog'
 import { waitForSiteHydration } from './site-ready'
@@ -9,15 +10,26 @@ function readPublicJson<T>(path: string): T {
   return JSON.parse(readFileSync(new URL('../../public/' + path, import.meta.url), 'utf8'))
 }
 
-const years = [2024, 2025, 2026]
 const roomDocument = 'painted-worlds/index.html'
 const { Img: gallery } = readPublicJson<{ Img: { filename: string }[] }>('galleryList.json')
-const { models, rooms } = readPublicJson<{ rooms: Record<string, Room>, models: Record<string, string> }>('painted-worlds/exhibition.json')
+const { models, rooms, installation } = readPublicJson<{
+  rooms: Record<string, Room>
+  models: Record<string, string>
+  installation: Record<string, Record<string, string>>
+}>('painted-worlds/exhibition.json')
 const registry = readPublicJson<Work[]>('painted-worlds/work-registry.json')
+const years = [...new Set(registry.map(work => work.year))].sort((a, b) => a - b)
 
-test('every 2024–2026 original has its own room and two distinct viewpoints', async () => {
+async function expectSceneFillsWindow(scene: Locator) {
+  await expect.poll(() => scene.evaluate(element => {
+    const bounds = element.getBoundingClientRect()
+    return Math.max(...[bounds.left, bounds.top, bounds.right - innerWidth, bounds.bottom - innerHeight].map(Math.abs))
+  })).toBeLessThanOrEqual(2)
+}
+
+test('every 2021–2026 original has its own room and two distinct viewpoints', async () => {
   const workIds = gallery
-    .filter(work => /^gallery\/202[456]年電繪作品\//.test(work.filename))
+    .filter(work => /^gallery\/202[1-6]年電繪作品\//.test(work.filename))
     .map(work => 'digital-' + work.filename.replace(/\.[^/.]+$/, ''))
   expect(registry.map(work => work.workId).sort()).toEqual(workIds.sort())
   expect(new Set(registry.map(work => work.id)).size).toBe(workIds.length)
@@ -66,6 +78,14 @@ for (const year of years) {
       await expect(frame.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
       await expect(frame.locator('body')).toHaveAttribute('data-mode', 'webgl')
       await expect(frame.locator('body')).toHaveAttribute('data-world', work.id)
+      await expect(frame.locator('body')).toHaveAttribute('data-immersive', 'art')
+      await expectSceneFillsWindow(frame.locator('#scene'))
+      await expect(frame.locator('#back')).toBeVisible()
+      await expect(frame.locator('#original')).toBeHidden()
+      await frame.locator('#quiet').click()
+      await expect(frame.locator('body')).toHaveAttribute('data-guide', 'open')
+      await expect(frame.locator('#room-title')).toBeVisible()
+      await expectSceneFillsWindow(frame.locator('#scene'))
       const stations = frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')
       await stations.nth(1).click()
       await expect(stations.nth(1)).toHaveAttribute('aria-pressed', 'true')
@@ -74,13 +94,20 @@ for (const year of years) {
       const original = frame.getByRole('dialog')
       await expect(original.getByRole('heading', { name: work.art.title, exact: true })).toBeVisible()
       await expect.poll(() => original.getByRole('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+      await original.getByRole('button', { name: '關閉' }).click()
+      await frame.locator('#quiet').click()
+      await expect(frame.locator('body')).not.toHaveAttribute('data-guide', 'open')
+      await expect(frame.locator('#room-title')).toBeHidden()
+      await expectSceneFillsWindow(frame.locator('#scene'))
       await close.click()
       await expect(dialog).toBeHidden()
       await expect(entrance).toBeFocused()
       await expect(page).toHaveURL(source)
       await expect.poll(() => page.evaluate(() => scrollY)).toBe(scroll)
     }
-    expect(modelRequests).toHaveLength(works.length)
+    const expected = works.flatMap(work => [models[work.id], ...Object.values(installation[work.id] ?? {})])
+    expect(modelRequests.map(url => url.split('/painted-worlds/')[1]).sort())
+      .toEqual(expected.map(url => url.slice(2)).sort())
     expect(lightingErrors).toEqual([])
   })
 
@@ -102,7 +129,16 @@ for (const year of years) {
       await page.goto(roomDocument + '?from=work#' + work.id)
       await expect(page.locator('#scene')).toHaveAttribute('data-ready', 'true')
       await expect(page.locator('body')).toHaveAttribute('data-mode', 'stills')
-      await expect(page.getByRole('heading', { level: 1, name: work.title, exact: true })).toBeVisible()
+      await expect(page.locator('body')).toHaveAttribute('data-immersive', 'art')
+      await expect(page.locator('#room-title')).toHaveText(work.title)
+      await expect(page.locator('#room-title')).toBeHidden()
+      await expect(page.locator('#back')).toBeVisible()
+      await expect(page.locator('#source-return')).toBeVisible()
+      await expectSceneFillsWindow(page.locator('#scene'))
+      await page.locator('#quiet').click()
+      await expect(page.locator('body')).toHaveAttribute('data-guide', 'open')
+      await expect(page.locator('#room-title')).toBeVisible()
+      await expectSceneFillsWindow(page.locator('#scene'))
       const stations = page.getByRole('navigation', { name: '展線站點' }).getByRole('button')
       const view = page.locator('.still img')
       for (const [index, mobileStill] of rooms[work.id].mobileStills.entries()) {

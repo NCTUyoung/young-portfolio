@@ -6,11 +6,13 @@
   "model": "./rooms/2025-36/scene.glb",
   "stills": [
     "./rooms/2025-36/view-0.webp",
-    "./rooms/2025-36/view-1.webp"
+    "./rooms/2025-36/view-1.webp",
+    "./rooms/2025-36/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/2025-36/view-0-mobile.webp",
-    "./rooms/2025-36/view-1-mobile.webp"
+    "./rooms/2025-36/view-1-mobile.webp",
+    "./rooms/2025-36/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -54,14 +56,30 @@
         -0.049
       ],
       "mobileFov": 29.6
+    },
+    {
+      "label": "擁抱背影",
+      "description": "從兩人背後看交臂、制服背部與相對的霓虹牌。",
+      "position": [
+        0.35,
+        1.55,
+        -2.6
+      ],
+      "target": [
+        0,
+        1.04,
+        0
+      ],
+      "fov": 36,
+      "mobileFov": 46
     }
   ],
   "look": {
     "sky": "#150815",
     "fog": {
       "color": "#16091a",
-      "near": 3.0,
-      "far": 13.0
+      "near": 3,
+      "far": 13
     },
     "key": "#fff1dc",
     "fill": "#bbcdff",

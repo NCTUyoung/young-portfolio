@@ -96,6 +96,8 @@ for (const viewport of [
       await page.keyboard.press('Enter')
       const { dialog, close, frame } = await expectPaintedWorldDialog(page, '畫界迴廊')
       await expect(page).toHaveURL(homeUrl)
+      await expect(frame.locator('#guide')).toBeHidden()
+      await frame.locator('#walk-toggle').click()
       const rooms = frame.getByRole('navigation', { name: '畫中展間' })
       await expect(rooms.getByRole('link', { name: '唯一真神', exact: true })).toBeVisible()
       await expect(rooms.getByRole('link', { name: 'Mika Nakashima', exact: true })).toBeVisible()

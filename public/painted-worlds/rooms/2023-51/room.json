@@ -1,0 +1,69 @@
+{
+  "id": "2023-51",
+  "year": 2023,
+  "workId": "digital-gallery/2023年電繪作品/51",
+  "title": "月台邊",
+  "model": "./rooms/2023-51/scene.glb",
+  "stills": [
+    "./rooms/2023-51/view-0.webp",
+    "./rooms/2023-51/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2023-51/view-0-mobile.webp",
+    "./rooms/2023-51/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "靠窗",
+      "description": "手臂交疊在窗臺上，列車在遠處的軌道旁。",
+      "position": [
+        0.18,
+        1.486,
+        2.46
+      ],
+      "target": [
+        0.023,
+        1.368,
+        0.073
+      ],
+      "fov": 30,
+      "mobileFov": 45,
+      "mobileTarget": [
+        -0.14,
+        1.347,
+        0
+      ]
+    },
+    {
+      "label": "候車的目光",
+      "description": "從側面靠近交疊的手與微微側過的臉。",
+      "position": [
+        -0.423,
+        1.547,
+        1.296
+      ],
+      "target": [
+        -0.176,
+        1.428,
+        0.048
+      ],
+      "fov": 34,
+      "mobileFov": 40
+    }
+  ],
+  "look": {
+    "sky": "#a4b3c1",
+    "fog": {
+      "color": "#a4b3c1",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#f4f5ff",
+    "fill": "#bdd5f2",
+    "ground": "#b7bbbd",
+    "keyIntensity": 1.94,
+    "fillIntensity": 0.72,
+    "skyIntensity": 1.12,
+    "shadowIntensity": 0.51
+  }
+}

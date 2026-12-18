@@ -1,5 +1,161 @@
 [
   {
+    "id": "2021-e39",
+    "workId": "digital-gallery/2021年電繪作品/E-39",
+    "year": 2021,
+    "title": "橙香露台",
+    "art": {
+      "title": "練習作品 #39",
+      "date": "2021.09.05",
+      "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/E-39.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2021年電繪作品/E-39.webp"
+    }
+  },
+  {
+    "id": "2021-13",
+    "workId": "digital-gallery/2021年電繪作品/13",
+    "year": 2021,
+    "title": "四月的鬱金香",
+    "art": {
+      "title": "13",
+      "date": "2021.10.18",
+      "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/13.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2021年電繪作品/13.webp"
+    }
+  },
+  {
+    "id": "2021-01-14",
+    "workId": "digital-gallery/2021年電繪作品/01-14",
+    "year": 2021,
+    "title": "熊的號角",
+    "art": {
+      "title": "電繪作品 01-14",
+      "date": "2021.12.19",
+      "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/01-14.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2021年電繪作品/01-14.webp"
+    }
+  },
+  {
+    "id": "2022-07-12",
+    "workId": "digital-gallery/2022年電繪作品/全身自創07-12",
+    "year": 2022,
+    "title": "午後茶桌",
+    "art": {
+      "title": "全身角色創作",
+      "date": "2022.01.17",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/全身自創07-12.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/全身自創07-12.webp"
+    }
+  },
+  {
+    "id": "2022-08-13",
+    "workId": "digital-gallery/2022年電繪作品/自創08-13",
+    "year": 2022,
+    "title": "風中的藍",
+    "art": {
+      "title": "原創角色設計",
+      "date": "2022.02.19",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/自創08-13.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/自創08-13.webp"
+    }
+  },
+  {
+    "id": "2022-01-16",
+    "workId": "digital-gallery/2022年電繪作品/01-16",
+    "year": 2022,
+    "title": "銀蓮花開",
+    "art": {
+      "title": "電繪作品 01-16",
+      "date": "2022.04.23",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/01-16.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/01-16.webp"
+    }
+  },
+  {
+    "id": "2022-02-26",
+    "workId": "digital-gallery/2022年電繪作品/02-26",
+    "year": 2022,
+    "title": "向日葵小徑",
+    "art": {
+      "title": "02-26",
+      "date": "2022.06.25",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/02-26.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/02-26.webp"
+    }
+  },
+  {
+    "id": "2022-23",
+    "workId": "digital-gallery/2022年電繪作品/23",
+    "year": 2022,
+    "title": "心之權杖",
+    "art": {
+      "title": "23",
+      "date": "2022.08.20",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/23.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/23.webp"
+    }
+  },
+  {
+    "id": "2022-15",
+    "workId": "digital-gallery/2022年電繪作品/15",
+    "year": 2022,
+    "title": "綠蔭小憩",
+    "art": {
+      "title": "15",
+      "date": "2022.10.08",
+      "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/15.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2022年電繪作品/15.webp"
+    }
+  },
+  {
+    "id": "2023-22",
+    "workId": "digital-gallery/2023年電繪作品/22",
+    "year": 2023,
+    "title": "藍白之間",
+    "art": {
+      "title": "22",
+      "date": "2023.01.27",
+      "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/22.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2023年電繪作品/22.webp"
+    }
+  },
+  {
+    "id": "2023-20",
+    "workId": "digital-gallery/2023年電繪作品/20",
+    "year": 2023,
+    "title": "海風停靠",
+    "art": {
+      "title": "20",
+      "date": "2023.03.12",
+      "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/20.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2023年電繪作品/20.webp"
+    }
+  },
+  {
+    "id": "2023-31",
+    "workId": "digital-gallery/2023年電繪作品/31",
+    "year": 2023,
+    "title": "鏡頭之外",
+    "art": {
+      "title": "31",
+      "date": "2023.08.26",
+      "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/31.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2023年電繪作品/31.webp"
+    }
+  },
+  {
+    "id": "2023-51",
+    "workId": "digital-gallery/2023年電繪作品/51",
+    "year": 2023,
+    "title": "月台邊",
+    "art": {
+      "title": "51",
+      "date": "2023.12.18",
+      "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/51.webp",
+      "thumb": "../images/_thumbs/400w/gallery/2023年電繪作品/51.webp"
+    }
+  },
+  {
     "id": "2024-55",
     "workId": "digital-gallery/2024年電繪作品/55",
     "year": 2024,

@@ -1,0 +1,64 @@
+{
+  "id": "2022-07-12",
+  "year": 2022,
+  "workId": "digital-gallery/2022年電繪作品/全身自創07-12",
+  "title": "午後茶桌",
+  "model": "./rooms/2022-07-12/scene.glb",
+  "stills": [
+    "./rooms/2022-07-12/view-0.webp",
+    "./rooms/2022-07-12/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2022-07-12/view-0-mobile.webp",
+    "./rooms/2022-07-12/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "櫻桃布丁",
+      "description": "桌上有櫻桃布丁和茶壺，靠窗的人拿著小叉子。",
+      "position": [
+        0.43,
+        1.21,
+        3.04
+      ],
+      "target": [
+        0,
+        0.773,
+        0.025
+      ],
+      "fov": 33,
+      "mobileFov": 42
+    },
+    {
+      "label": "辮子和茶香",
+      "description": "從茶壺旁望向帽簷、辮子和手邊的叉子。",
+      "position": [
+        0.62,
+        1.42,
+        1.603
+      ],
+      "target": [
+        0,
+        1.211,
+        0.035
+      ],
+      "fov": 31,
+      "mobileFov": 39
+    }
+  ],
+  "look": {
+    "sky": "#f5d0cc",
+    "fog": {
+      "color": "#f5d0cc",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff4df",
+    "fill": "#ffe2ed",
+    "ground": "#ecc6b7",
+    "keyIntensity": 1.98,
+    "fillIntensity": 0.68,
+    "skyIntensity": 1.13,
+    "shadowIntensity": 0.51
+  }
+}

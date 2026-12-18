@@ -6,11 +6,13 @@
   "model": "./rooms/porsche-356/scene.glb",
   "stills": [
     "./rooms/porsche-356/view-0.webp",
-    "./rooms/porsche-356/view-1.webp"
+    "./rooms/porsche-356/view-1.webp",
+    "./rooms/porsche-356/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/porsche-356/view-0-mobile.webp",
-    "./rooms/porsche-356/view-1-mobile.webp"
+    "./rooms/porsche-356/view-1-mobile.webp",
+    "./rooms/porsche-356/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -50,18 +52,34 @@
       ],
       "fov": 28.5,
       "mobileFov": 35.5
+    },
+    {
+      "label": "車門向海",
+      "description": "從車前側看敞門、輪廓與海平線。",
+      "position": [
+        -3.4,
+        1.8,
+        4.4
+      ],
+      "target": [
+        -1.3,
+        0.8,
+        2.2
+      ],
+      "fov": 42,
+      "mobileFov": 54
     }
   ],
   "look": {
-    "sky": "#dbdcdd",
+    "sky": "#e7d5bf",
     "fog": {
-      "color": "#dfded8",
+      "color": "#ded2bc",
       "near": 15,
       "far": 45
     },
-    "key": "#f6f4f2",
-    "fill": "#e0e1e3",
-    "ground": "#858483",
+    "key": "#fff0d9",
+    "fill": "#bcd8de",
+    "ground": "#ad9981",
     "keyIntensity": 2.15,
     "fillIntensity": 0.7,
     "skyIntensity": 1.12,

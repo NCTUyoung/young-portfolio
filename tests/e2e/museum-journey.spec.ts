@@ -229,7 +229,10 @@ test('Back closes 3D when leaving the page and restores the previous gallery que
   const photographyUrl = page.url()
   await nav.getByRole('link', { name: '3D 迴廊', exact: true }).click()
   const { dialog, frame } = await expectPaintedWorldDialog(page, '畫界迴廊')
+  await frame.locator('#walk-toggle').click()
   await frame.locator('[data-door="orchard"]').click()
+  await expect(frame.locator('body')).toHaveAttribute('data-immersive', 'art')
+  await frame.locator('#quiet').click()
   await expect(frame.getByRole('heading', { name: '柑橘樹下', exact: true, level: 1 })).toBeVisible()
   await expect(page).toHaveURL(photographyUrl)
 

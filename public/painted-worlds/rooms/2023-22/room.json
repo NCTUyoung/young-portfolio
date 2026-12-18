@@ -1,0 +1,64 @@
+{
+  "id": "2023-22",
+  "year": 2023,
+  "workId": "digital-gallery/2023年電繪作品/22",
+  "title": "藍白之間",
+  "model": "./rooms/2023-22/scene.glb",
+  "stills": [
+    "./rooms/2023-22/view-0.webp",
+    "./rooms/2023-22/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2023-22/view-0-mobile.webp",
+    "./rooms/2023-22/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "花瓣上的藍",
+      "description": "從粉色山茶花和棕櫚葉之間，望向藍白條紋。",
+      "position": [
+        0.05,
+        1.025,
+        2.98
+      ],
+      "target": [
+        0.01,
+        0.759,
+        0
+      ],
+      "fov": 33,
+      "mobileFov": 46
+    },
+    {
+      "label": "手錶和鞋帶",
+      "description": "靠近交疊的手和鞋尖，看藍色布料的摺痕。",
+      "position": [
+        -0.85,
+        0.752,
+        1.47
+      ],
+      "target": [
+        0,
+        0.65,
+        0.142
+      ],
+      "fov": 35,
+      "mobileFov": 43
+    }
+  ],
+  "look": {
+    "sky": "#7fa1c5",
+    "fog": {
+      "color": "#7fa1c5",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#f4f5ff",
+    "fill": "#bdd5f2",
+    "ground": "#b7bbbd",
+    "keyIntensity": 1.94,
+    "fillIntensity": 0.72,
+    "skyIntensity": 1.12,
+    "shadowIntensity": 0.51
+  }
+}

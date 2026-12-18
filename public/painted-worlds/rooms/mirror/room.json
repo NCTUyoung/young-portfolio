@@ -6,11 +6,13 @@
   "model": "./rooms/mirror/scene.glb",
   "stills": [
     "./rooms/mirror/view-0.webp",
-    "./rooms/mirror/view-1.webp"
+    "./rooms/mirror/view-1.webp",
+    "./rooms/mirror/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/mirror/view-0-mobile.webp",
-    "./rooms/mirror/view-1-mobile.webp"
+    "./rooms/mirror/view-1-mobile.webp",
+    "./rooms/mirror/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -54,6 +56,22 @@
         0.18
       ],
       "mobileFov": 45
+    },
+    {
+      "label": "百合與鏡光",
+      "description": "低斜角沿百合、瓶身與檯面看向鏡中人和玻璃反光。",
+      "position": [
+        -1.55,
+        1.57,
+        1.45
+      ],
+      "target": [
+        0.05,
+        1.55,
+        0
+      ],
+      "fov": 42,
+      "mobileFov": 54
     }
   ],
   "look": {

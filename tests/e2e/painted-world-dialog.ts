@@ -8,8 +8,13 @@ export async function expectPaintedWorldDialog (page: Page, title: string) {
   await expect(dialog).toBeVisible()
   expect(await dialog.evaluate(element => element.matches(':modal'))).toBe(true)
   const frame = dialog.frameLocator('iframe')
-  await expect(frame.getByRole('heading', { name: title, exact: true, level: 1 }))
-    .toBeVisible({ timeout: 20_000 })
+  const heading = frame.locator('#room-title')
+  await expect(heading).toHaveText(title, { timeout: 20_000 })
+  if (await frame.locator('body').getAttribute('data-guide') === 'open') {
+    await expect(heading).toBeVisible()
+  } else {
+    await expect(heading).toBeHidden()
+  }
   await expect(frame.locator('html')).toHaveAttribute('data-embed', '1', { timeout: 20_000 })
   return { dialog, close, frame }
 }

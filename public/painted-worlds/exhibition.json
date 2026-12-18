@@ -4,6 +4,19 @@
     "statue": "./media/statue.glb",
     "orchard": "./media/orchard.glb",
     "stage": "./media/stage.glb",
+    "2021-e39": "./rooms/2021-e39/scene.glb",
+    "2021-13": "./rooms/2021-13/scene.glb",
+    "2021-01-14": "./rooms/2021-01-14/scene.glb",
+    "2022-07-12": "./rooms/2022-07-12/scene.glb",
+    "2022-08-13": "./rooms/2022-08-13/scene.glb",
+    "2022-01-16": "./rooms/2022-01-16/scene.glb",
+    "2022-02-26": "./rooms/2022-02-26/scene.glb",
+    "2022-23": "./rooms/2022-23/scene.glb",
+    "2022-15": "./rooms/2022-15/scene.glb",
+    "2023-22": "./rooms/2023-22/scene.glb",
+    "2023-20": "./rooms/2023-20/scene.glb",
+    "2023-31": "./rooms/2023-31/scene.glb",
+    "2023-51": "./rooms/2023-51/scene.glb",
     "2024-55": "./rooms/2024-55/scene.glb",
     "2024-23": "./rooms/2024-23/scene.glb",
     "2024-18-4": "./rooms/2024-18-4/scene.glb",
@@ -68,28 +81,28 @@
     "mobile": {
       "position": [
         0,
-        2.28,
-        10.4
+        1.73,
+        11.46
       ],
       "target": [
         0,
-        2.42,
-        0
+        2.46,
+        -0.16
       ],
-      "fovDegrees": 70
+      "fov": 74.80561787263888
     },
     "desktop": {
       "position": [
         0,
-        2.28,
-        10.4
+        1.73,
+        11.46
       ],
       "target": [
         0,
-        2.42,
-        0
+        2.46,
+        -0.16
       ],
-      "fovDegrees": 56
+      "fov": 70
     }
   },
   "figureView": {
@@ -265,6 +278,861 @@
         "./media/stage-2-mobile.webp"
       ]
     },
+    "2021-e39": {
+      "title": "橙香露台",
+      "views": [
+        {
+          "label": "薄荷綠的午後",
+          "description": "橙子切面成了座位，桌邊留著冰茶和一片蛋糕。",
+          "position": [
+            0.04,
+            1.03,
+            3.23
+          ],
+          "target": [
+            0.008,
+            0.764,
+            0
+          ],
+          "fov": 33,
+          "mobileFov": 46,
+          "mobileTarget": [
+            0.114,
+            0.78,
+            0
+          ]
+        },
+        {
+          "label": "橙色冰棒",
+          "description": "從桌邊看向草帽下的眼睛和手中的冰棒。",
+          "position": [
+            -0.33,
+            1.32,
+            1.66
+          ],
+          "target": [
+            0.334,
+            1.167,
+            0.07
+          ],
+          "fov": 31,
+          "mobileFov": 41
+        }
+      ],
+      "stills": [
+        "./rooms/2021-e39/view-0.webp",
+        "./rooms/2021-e39/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2021-e39/view-0-mobile.webp",
+        "./rooms/2021-e39/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#ebf4d5",
+        "fog": {
+          "color": "#ebf4d5",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff0dc",
+        "fill": "#e1f2ff",
+        "ground": "#eac9b6",
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.76,
+        "skyIntensity": 1.15,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "練習作品 #39",
+        "date": "2021.09.05",
+        "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/E-39.webp"
+      }
+    },
+    "2021-13": {
+      "title": "四月的鬱金香",
+      "views": [
+        {
+          "label": "春日花房",
+          "description": "沿著黃白雛菊走近，鬱金香環繞提著花箱的身影。",
+          "position": [
+            0.15,
+            1.17,
+            3.61
+          ],
+          "target": [
+            0,
+            0.91,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 41
+        },
+        {
+          "label": "籃邊的花",
+          "description": "換到花箱這側，沿著捲髮看向她手中的花。",
+          "position": [
+            0.97,
+            1.62,
+            1.89
+          ],
+          "target": [
+            0,
+            1.29,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 38
+        }
+      ],
+      "stills": [
+        "./rooms/2021-13/view-0.webp",
+        "./rooms/2021-13/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2021-13/view-0-mobile.webp",
+        "./rooms/2021-13/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#f3e4c7",
+        "fog": {
+          "color": "#f3e4c7",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff0dc",
+        "fill": "#e1f2ff",
+        "ground": "#eac9b6",
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.76,
+        "skyIntensity": 1.15,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "13",
+        "date": "2021.10.18",
+        "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/13.webp"
+      }
+    },
+    "2021-01-14": {
+      "title": "熊的號角",
+      "views": [
+        {
+          "label": "玩偶的合奏",
+          "description": "紅色蝴蝶結的熊坐在身旁，長著翅膀的小熊圍成半圈。",
+          "position": [
+            1.22,
+            1.64,
+            3.09
+          ],
+          "target": [
+            0.084,
+            0.77,
+            0.01
+          ],
+          "fov": 33,
+          "mobileFov": 48
+        },
+        {
+          "label": "耳尖的光",
+          "description": "沿著飛熊的號角望向髮梢與眼神。",
+          "position": [
+            -0.15,
+            1.26,
+            1.83
+          ],
+          "target": [
+            0.21,
+            1.06,
+            0.01
+          ],
+          "fov": 32,
+          "mobileFov": 40
+        }
+      ],
+      "stills": [
+        "./rooms/2021-01-14/view-0.webp",
+        "./rooms/2021-01-14/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2021-01-14/view-0-mobile.webp",
+        "./rooms/2021-01-14/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#f5dfc7",
+        "fog": {
+          "color": "#f5dfc7",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff4df",
+        "fill": "#ffe2ed",
+        "ground": "#ecc6b7",
+        "keyIntensity": 1.98,
+        "fillIntensity": 0.68,
+        "skyIntensity": 1.13,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "電繪作品 01-14",
+        "date": "2021.12.19",
+        "src": "../images/_thumbs/1600w/gallery/2021年電繪作品/01-14.webp"
+      }
+    },
+    "2022-07-12": {
+      "title": "午後茶桌",
+      "views": [
+        {
+          "label": "櫻桃布丁",
+          "description": "桌上有櫻桃布丁和茶壺，靠窗的人拿著小叉子。",
+          "position": [
+            0.43,
+            1.21,
+            3.04
+          ],
+          "target": [
+            0,
+            0.773,
+            0.025
+          ],
+          "fov": 33,
+          "mobileFov": 42
+        },
+        {
+          "label": "辮子和茶香",
+          "description": "從茶壺旁望向帽簷、辮子和手邊的叉子。",
+          "position": [
+            0.62,
+            1.42,
+            1.603
+          ],
+          "target": [
+            0,
+            1.211,
+            0.035
+          ],
+          "fov": 31,
+          "mobileFov": 39
+        }
+      ],
+      "stills": [
+        "./rooms/2022-07-12/view-0.webp",
+        "./rooms/2022-07-12/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-07-12/view-0-mobile.webp",
+        "./rooms/2022-07-12/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#f5d0cc",
+        "fog": {
+          "color": "#f5d0cc",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff4df",
+        "fill": "#ffe2ed",
+        "ground": "#ecc6b7",
+        "keyIntensity": 1.98,
+        "fillIntensity": 0.68,
+        "skyIntensity": 1.13,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "全身角色創作",
+        "date": "2022.01.17",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/全身自創07-12.webp"
+      }
+    },
+    "2022-08-13": {
+      "title": "風中的藍",
+      "views": [
+        {
+          "label": "風與花",
+          "description": "藍色髮束在白裙兩側舒展，蝴蝶停在黃色花叢上方。",
+          "position": [
+            0.05,
+            1.06,
+            3.77
+          ],
+          "target": [
+            0,
+            0.94,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 45
+        },
+        {
+          "label": "閉眼的瞬間",
+          "description": "靠近髮結，從側面看長髮交疊的弧度。",
+          "position": [
+            -0.69,
+            1.62,
+            1.79
+          ],
+          "target": [
+            0,
+            1.425,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 41
+        }
+      ],
+      "stills": [
+        "./rooms/2022-08-13/view-0.webp",
+        "./rooms/2022-08-13/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-08-13/view-0-mobile.webp",
+        "./rooms/2022-08-13/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#b6dcf4",
+        "fog": {
+          "color": "#b6dcf4",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#f4f5ff",
+        "fill": "#bdd5f2",
+        "ground": "#b7bbbd",
+        "keyIntensity": 1.94,
+        "fillIntensity": 0.72,
+        "skyIntensity": 1.12,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "原創角色設計",
+        "date": "2022.02.19",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/自創08-13.webp"
+      }
+    },
+    "2022-01-16": {
+      "title": "銀蓮花開",
+      "views": [
+        {
+          "label": "指間的風",
+          "description": "在銀蓮花環繞的座椅上，她捧起雙手，白鳥從身旁掠過。",
+          "position": [
+            0.165,
+            1.06,
+            3.31
+          ],
+          "target": [
+            0,
+            0.799,
+            0
+          ],
+          "fov": 34,
+          "mobileFov": 48
+        },
+        {
+          "label": "帽邊的緞帶",
+          "description": "轉過裙襬，靠近雙手與帽邊的紅色緞帶。",
+          "position": [
+            0.72,
+            1.42,
+            1.56
+          ],
+          "target": [
+            -0.081,
+            1.249,
+            0
+          ],
+          "fov": 28,
+          "mobileFov": 36
+        }
+      ],
+      "stills": [
+        "./rooms/2022-01-16/view-0.webp",
+        "./rooms/2022-01-16/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-01-16/view-0-mobile.webp",
+        "./rooms/2022-01-16/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#a8d9cf",
+        "fog": {
+          "color": "#a8d9cf",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff0dc",
+        "fill": "#e1f2ff",
+        "ground": "#eac9b6",
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.76,
+        "skyIntensity": 1.15,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "電繪作品 01-16",
+        "date": "2022.04.23",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/01-16.webp"
+      }
+    },
+    "2022-02-26": {
+      "title": "向日葵小徑",
+      "views": [
+        {
+          "label": "回頭",
+          "description": "沿木棧道走過向日葵，紅書包和柴犬在陽光下相遇。",
+          "position": [
+            0.15,
+            1.004,
+            3.54
+          ],
+          "target": [
+            0,
+            0.839,
+            0
+          ],
+          "fov": 34,
+          "mobileFov": 43
+        },
+        {
+          "label": "小徑上的柴犬",
+          "description": "從低處看柴犬的耳朵、花葉和身後的木欄。",
+          "position": [
+            0.94,
+            0.547,
+            1.573
+          ],
+          "target": [
+            0.301,
+            0.339,
+            0.174
+          ],
+          "fov": 36,
+          "mobileFov": 45
+        }
+      ],
+      "stills": [
+        "./rooms/2022-02-26/view-0.webp",
+        "./rooms/2022-02-26/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-02-26/view-0-mobile.webp",
+        "./rooms/2022-02-26/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#91cbea",
+        "fog": {
+          "color": "#91cbea",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff3d7",
+        "fill": "#d3e4fb",
+        "ground": "#8c9278",
+        "keyIntensity": 2.21,
+        "fillIntensity": 0.64,
+        "skyIntensity": 0.96,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "02-26",
+        "date": "2022.06.25",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/02-26.webp"
+      }
+    },
+    "2022-23": {
+      "title": "心之權杖",
+      "views": [
+        {
+          "label": "花間的權杖",
+          "description": "玫瑰色天光落在杖頭，花朵從座位兩側簇擁而上。",
+          "position": [
+            0.37,
+            0.98,
+            3.45
+          ],
+          "target": [
+            0.02,
+            0.79,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 40
+        },
+        {
+          "label": "緞帶與金心",
+          "description": "靠近花飾、蕾絲衣袖和權杖上的緞帶。",
+          "position": [
+            -0.78,
+            1.27,
+            1.97
+          ],
+          "target": [
+            0.03,
+            1.19,
+            0
+          ],
+          "fov": 31,
+          "mobileFov": 40
+        }
+      ],
+      "stills": [
+        "./rooms/2022-23/view-0.webp",
+        "./rooms/2022-23/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-23/view-0-mobile.webp",
+        "./rooms/2022-23/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#f7c5b6",
+        "fog": {
+          "color": "#f7c5b6",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff4df",
+        "fill": "#ffe2ed",
+        "ground": "#ecc6b7",
+        "keyIntensity": 1.98,
+        "fillIntensity": 0.68,
+        "skyIntensity": 1.13,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "23",
+        "date": "2022.08.20",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/23.webp"
+      }
+    },
+    "2022-15": {
+      "title": "綠蔭小憩",
+      "views": [
+        {
+          "label": "葉間停留",
+          "description": "順著斜伸的粉紅花枝看向屈膝而坐的人物。",
+          "position": [
+            0.28,
+            0.96,
+            2.86
+          ],
+          "target": [
+            0,
+            0.62,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 48
+        },
+        {
+          "label": "扶額",
+          "description": "繞向外套的袖口，從側面看手掌和髮絲。",
+          "position": [
+            0.77,
+            1.17,
+            1.64
+          ],
+          "target": [
+            0.09,
+            0.91,
+            0.04
+          ],
+          "fov": 28,
+          "mobileFov": 37
+        }
+      ],
+      "stills": [
+        "./rooms/2022-15/view-0.webp",
+        "./rooms/2022-15/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2022-15/view-0-mobile.webp",
+        "./rooms/2022-15/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#213d35",
+        "fog": {
+          "color": "#213d35",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff3d7",
+        "fill": "#d3e4fb",
+        "ground": "#8c9278",
+        "keyIntensity": 2.21,
+        "fillIntensity": 0.64,
+        "skyIntensity": 0.96,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "15",
+        "date": "2022.10.08",
+        "src": "../images/_thumbs/1600w/gallery/2022年電繪作品/15.webp"
+      }
+    },
+    "2023-22": {
+      "title": "藍白之間",
+      "views": [
+        {
+          "label": "花瓣上的藍",
+          "description": "從粉色山茶花和棕櫚葉之間，望向藍白條紋。",
+          "position": [
+            0.05,
+            1.025,
+            2.98
+          ],
+          "target": [
+            0.01,
+            0.759,
+            0
+          ],
+          "fov": 33,
+          "mobileFov": 46
+        },
+        {
+          "label": "手錶和鞋帶",
+          "description": "靠近交疊的手和鞋尖，看藍色布料的摺痕。",
+          "position": [
+            -0.85,
+            0.752,
+            1.47
+          ],
+          "target": [
+            0,
+            0.65,
+            0.142
+          ],
+          "fov": 35,
+          "mobileFov": 43
+        }
+      ],
+      "stills": [
+        "./rooms/2023-22/view-0.webp",
+        "./rooms/2023-22/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2023-22/view-0-mobile.webp",
+        "./rooms/2023-22/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#7fa1c5",
+        "fog": {
+          "color": "#7fa1c5",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#f4f5ff",
+        "fill": "#bdd5f2",
+        "ground": "#b7bbbd",
+        "keyIntensity": 1.94,
+        "fillIntensity": 0.72,
+        "skyIntensity": 1.12,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "22",
+        "date": "2023.01.27",
+        "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/22.webp"
+      }
+    },
+    "2023-20": {
+      "title": "海風停靠",
+      "views": [
+        {
+          "label": "路邊的風",
+          "description": "深藍色機車沿著海岸停下，風吹起外套和長髮。",
+          "position": [
+            0.25,
+            1.16,
+            3.8
+          ],
+          "target": [
+            0,
+            0.94,
+            0
+          ],
+          "fov": 34,
+          "mobileFov": 46
+        },
+        {
+          "label": "墨鏡",
+          "description": "從車頭一側靠近，望向撥動墨鏡的手。",
+          "position": [
+            1.21,
+            1.59,
+            1.855
+          ],
+          "target": [
+            0.112,
+            1.424,
+            0.104
+          ],
+          "fov": 28,
+          "mobileFov": 35
+        }
+      ],
+      "stills": [
+        "./rooms/2023-20/view-0.webp",
+        "./rooms/2023-20/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2023-20/view-0-mobile.webp",
+        "./rooms/2023-20/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#a0d8f4",
+        "fog": {
+          "color": "#a0d8f4",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff0dc",
+        "fill": "#e1f2ff",
+        "ground": "#eac9b6",
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.76,
+        "skyIntensity": 1.15,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "20",
+        "date": "2023.03.12",
+        "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/20.webp"
+      }
+    },
+    "2023-31": {
+      "title": "鏡頭之外",
+      "views": [
+        {
+          "label": "攝影師的行囊",
+          "description": "從相機和器材包之間看向坐著的攝影者。",
+          "position": [
+            0.283,
+            1.088,
+            3.465
+          ],
+          "target": [
+            0,
+            0.794,
+            0
+          ],
+          "fov": 32,
+          "mobileFov": 49
+        },
+        {
+          "label": "鏡框",
+          "description": "沿著相機背帶，靠近眼鏡與抬起的手。",
+          "position": [
+            -0.65,
+            1.475,
+            1.674
+          ],
+          "target": [
+            -0.117,
+            1.201,
+            0
+          ],
+          "fov": 31,
+          "mobileFov": 40
+        }
+      ],
+      "stills": [
+        "./rooms/2023-31/view-0.webp",
+        "./rooms/2023-31/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2023-31/view-0-mobile.webp",
+        "./rooms/2023-31/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#d8bd92",
+        "fog": {
+          "color": "#d8bd92",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#fff0dc",
+        "fill": "#e1f2ff",
+        "ground": "#eac9b6",
+        "keyIntensity": 1.9,
+        "fillIntensity": 0.76,
+        "skyIntensity": 1.15,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "31",
+        "date": "2023.08.26",
+        "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/31.webp"
+      }
+    },
+    "2023-51": {
+      "title": "月台邊",
+      "views": [
+        {
+          "label": "靠窗",
+          "description": "手臂交疊在窗臺上，列車在遠處的軌道旁。",
+          "position": [
+            0.18,
+            1.486,
+            2.46
+          ],
+          "target": [
+            0.023,
+            1.368,
+            0.073
+          ],
+          "fov": 30,
+          "mobileFov": 45,
+          "mobileTarget": [
+            -0.14,
+            1.347,
+            0
+          ]
+        },
+        {
+          "label": "候車的目光",
+          "description": "從側面靠近交疊的手與微微側過的臉。",
+          "position": [
+            -0.423,
+            1.547,
+            1.296
+          ],
+          "target": [
+            -0.176,
+            1.428,
+            0.048
+          ],
+          "fov": 34,
+          "mobileFov": 40
+        }
+      ],
+      "stills": [
+        "./rooms/2023-51/view-0.webp",
+        "./rooms/2023-51/view-1.webp"
+      ],
+      "mobileStills": [
+        "./rooms/2023-51/view-0-mobile.webp",
+        "./rooms/2023-51/view-1-mobile.webp"
+      ],
+      "look": {
+        "sky": "#a4b3c1",
+        "fog": {
+          "color": "#a4b3c1",
+          "near": 6.8,
+          "far": 24
+        },
+        "key": "#f4f5ff",
+        "fill": "#bdd5f2",
+        "ground": "#b7bbbd",
+        "keyIntensity": 1.94,
+        "fillIntensity": 0.72,
+        "skyIntensity": 1.12,
+        "shadowIntensity": 0.51
+      },
+      "art": {
+        "title": "51",
+        "date": "2023.12.18",
+        "src": "../images/_thumbs/1600w/gallery/2023年電繪作品/51.webp"
+      }
+    },
     "2024-55": {
       "title": "55",
       "views": [
@@ -379,15 +1247,33 @@
           ],
           "fov": 48,
           "mobileFov": 51
+        },
+        {
+          "label": "雪中月台",
+          "description": "從月台較高處俯望開掌、靴子與延伸進雪夜的車廂。",
+          "position": [
+            0.8,
+            3.05,
+            2.25
+          ],
+          "target": [
+            -0.5,
+            0.95,
+            -1.3
+          ],
+          "fov": 43,
+          "mobileFov": 54
         }
       ],
       "stills": [
         "./rooms/2024-23/view-0.webp",
-        "./rooms/2024-23/view-1.webp"
+        "./rooms/2024-23/view-1.webp",
+        "./rooms/2024-23/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/2024-23/view-0-mobile.webp",
-        "./rooms/2024-23/view-1-mobile.webp"
+        "./rooms/2024-23/view-1-mobile.webp",
+        "./rooms/2024-23/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#37464e",
@@ -635,15 +1521,33 @@
             1.36,
             -0.32
           ]
+        },
+        {
+          "label": "晶心俯望",
+          "description": "從較高的正前方俯望雙晶心、裙擺和圓椅的空間關係。",
+          "position": [
+            0.35,
+            3.35,
+            3.1
+          ],
+          "target": [
+            -0.3,
+            1.35,
+            -0.3
+          ],
+          "fov": 43,
+          "mobileFov": 54
         }
       ],
       "stills": [
         "./rooms/2024-52/view-0.webp",
-        "./rooms/2024-52/view-1.webp"
+        "./rooms/2024-52/view-1.webp",
+        "./rooms/2024-52/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/2024-52/view-0-mobile.webp",
-        "./rooms/2024-52/view-1-mobile.webp"
+        "./rooms/2024-52/view-1-mobile.webp",
+        "./rooms/2024-52/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#101d31",
@@ -705,15 +1609,33 @@
           ],
           "fov": 36,
           "mobileFov": 39
+        },
+        {
+          "label": "雨棚背面",
+          "description": "從背後向雨街看帽簷、提包與長椅，讓雨幕在人物之外延伸。",
+          "position": [
+            -0.65,
+            1.75,
+            -0.8
+          ],
+          "target": [
+            0.1,
+            1,
+            0.82
+          ],
+          "fov": 45,
+          "mobileFov": 56
         }
       ],
       "stills": [
         "./rooms/solitude/view-0.webp",
-        "./rooms/solitude/view-1.webp"
+        "./rooms/solitude/view-1.webp",
+        "./rooms/solitude/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/solitude/view-0-mobile.webp",
-        "./rooms/solitude/view-1-mobile.webp"
+        "./rooms/solitude/view-1-mobile.webp",
+        "./rooms/solitude/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#98aabb",
@@ -779,22 +1701,40 @@
             -0.049
           ],
           "mobileFov": 29.6
+        },
+        {
+          "label": "擁抱背影",
+          "description": "從兩人背後看交臂、制服背部與相對的霓虹牌。",
+          "position": [
+            0.35,
+            1.55,
+            -2.6
+          ],
+          "target": [
+            0,
+            1.04,
+            0
+          ],
+          "fov": 36,
+          "mobileFov": 46
         }
       ],
       "stills": [
         "./rooms/2025-36/view-0.webp",
-        "./rooms/2025-36/view-1.webp"
+        "./rooms/2025-36/view-1.webp",
+        "./rooms/2025-36/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/2025-36/view-0-mobile.webp",
-        "./rooms/2025-36/view-1-mobile.webp"
+        "./rooms/2025-36/view-1-mobile.webp",
+        "./rooms/2025-36/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#150815",
         "fog": {
           "color": "#16091a",
-          "near": 3.0,
-          "far": 13.0
+          "near": 3,
+          "far": 13
         },
         "key": "#fff1dc",
         "fill": "#bbcdff",
@@ -853,15 +1793,33 @@
             0.18
           ],
           "mobileFov": 45
+        },
+        {
+          "label": "百合與鏡光",
+          "description": "低斜角沿百合、瓶身與檯面看向鏡中人和玻璃反光。",
+          "position": [
+            -1.55,
+            1.57,
+            1.45
+          ],
+          "target": [
+            0.05,
+            1.55,
+            0
+          ],
+          "fov": 42,
+          "mobileFov": 54
         }
       ],
       "stills": [
         "./rooms/mirror/view-0.webp",
-        "./rooms/mirror/view-1.webp"
+        "./rooms/mirror/view-1.webp",
+        "./rooms/mirror/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/mirror/view-0-mobile.webp",
-        "./rooms/mirror/view-1-mobile.webp"
+        "./rooms/mirror/view-1-mobile.webp",
+        "./rooms/mirror/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#1c3641",
@@ -922,15 +1880,33 @@
             2.19,
             -0.08
           ]
+        },
+        {
+          "label": "晶瓣與落腳",
+          "description": "從低側角看裙瓣、腳尖和劍尖，背後月盤拉開光影層次。",
+          "position": [
+            1.85,
+            1.1,
+            2.65
+          ],
+          "target": [
+            -0.12,
+            1.32,
+            -0.1
+          ],
+          "fov": 41,
+          "mobileFov": 52
         }
       ],
       "stills": [
         "./rooms/diamond/view-0.webp",
-        "./rooms/diamond/view-1.webp"
+        "./rooms/diamond/view-1.webp",
+        "./rooms/diamond/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/diamond/view-0-mobile.webp",
-        "./rooms/diamond/view-1-mobile.webp"
+        "./rooms/diamond/view-1-mobile.webp",
+        "./rooms/diamond/view-2-mobile.webp"
       ],
       "look": {
         "sky": "#090817",
@@ -1080,26 +2056,44 @@
           ],
           "fov": 28.5,
           "mobileFov": 35.5
+        },
+        {
+          "label": "車門向海",
+          "description": "從車前側看敞門、輪廓與海平線。",
+          "position": [
+            -3.4,
+            1.8,
+            4.4
+          ],
+          "target": [
+            -1.3,
+            0.8,
+            2.2
+          ],
+          "fov": 42,
+          "mobileFov": 54
         }
       ],
       "stills": [
         "./rooms/porsche-356/view-0.webp",
-        "./rooms/porsche-356/view-1.webp"
+        "./rooms/porsche-356/view-1.webp",
+        "./rooms/porsche-356/view-2.webp"
       ],
       "mobileStills": [
         "./rooms/porsche-356/view-0-mobile.webp",
-        "./rooms/porsche-356/view-1-mobile.webp"
+        "./rooms/porsche-356/view-1-mobile.webp",
+        "./rooms/porsche-356/view-2-mobile.webp"
       ],
       "look": {
-        "sky": "#dbdcdd",
+        "sky": "#e7d5bf",
         "fog": {
-          "color": "#dfded8",
+          "color": "#ded2bc",
           "near": 15,
           "far": 45
         },
-        "key": "#f6f4f2",
-        "fill": "#e0e1e3",
-        "ground": "#858483",
+        "key": "#fff0d9",
+        "fill": "#bcd8de",
+        "ground": "#ad9981",
         "keyIntensity": 2.15,
         "fillIntensity": 0.7,
         "skyIntensity": 1.12,
@@ -1195,5 +2189,163 @@
       }
     }
   },
-  "canopyLight": "./media/canopy-sunflecks.webp"
+  "canopyLight": "./media/canopy-sunflecks.webp",
+  "archive": [
+    {
+      "id": "print-fox",
+      "workId": "digital-gallery/2018年電繪作品/fox",
+      "year": 2018,
+      "title": "Fox",
+      "art": {
+        "title": "Fox",
+        "date": "2018.01.25",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/fox.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/fox.webp"
+      },
+      "wall": "archive-a"
+    },
+    {
+      "id": "print-the-great-wave-off-kanagawa",
+      "workId": "digital-gallery/2018年電繪作品/The_Great_Wave_off_Kanagawa",
+      "year": 2018,
+      "title": "The Great Wave off Kanagawa",
+      "art": {
+        "title": "The Great Wave off Kanagawa",
+        "date": "2018.02.05",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/The_Great_Wave_off_Kanagawa.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/The_Great_Wave_off_Kanagawa.webp"
+      },
+      "wall": "archive-a"
+    },
+    {
+      "id": "print-vectorpath",
+      "workId": "digital-gallery/2018年電繪作品/vectorpath",
+      "year": 2018,
+      "title": "Vector Path",
+      "art": {
+        "title": "Vector Path",
+        "date": "2018.02.06",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/vectorpath.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/vectorpath.webp"
+      },
+      "wall": "archive-a"
+    },
+    {
+      "id": "print-wireframepatterns",
+      "workId": "digital-gallery/2018年電繪作品/WireframePatterns",
+      "year": 2018,
+      "title": "Wire frame Patterns",
+      "art": {
+        "title": "Wire frame Patterns",
+        "date": "2018.02.10",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/WireframePatterns.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/WireframePatterns.webp"
+      },
+      "wall": "archive-a"
+    },
+    {
+      "id": "print-vectorsmokeeffect",
+      "workId": "digital-gallery/2018年電繪作品/VectorSmokeEffect",
+      "year": 2018,
+      "title": "Vector Smoke Effect",
+      "art": {
+        "title": "Vector Smoke Effect",
+        "date": "2018.02.25",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/VectorSmokeEffect.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/VectorSmokeEffect.webp"
+      },
+      "wall": "archive-a"
+    },
+    {
+      "id": "print-abstractgalaxylogo",
+      "workId": "digital-gallery/2018年電繪作品/AbstractGalaxyLogo",
+      "year": 2018,
+      "title": "Abstract Galaxy Logo",
+      "art": {
+        "title": "Abstract Galaxy Logo",
+        "date": "2018.02.25",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/AbstractGalaxyLogo.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/AbstractGalaxyLogo.webp"
+      },
+      "wall": "archive-b"
+    },
+    {
+      "id": "print-vectorfingerprintlogo",
+      "workId": "digital-gallery/2018年電繪作品/VectorFingerprintLogo",
+      "year": 2018,
+      "title": "Vector Fingerprint Logo",
+      "art": {
+        "title": "Vector Fingerprint Logo",
+        "date": "2018.02.25",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/VectorFingerprintLogo.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/VectorFingerprintLogo.webp"
+      },
+      "wall": "archive-b"
+    },
+    {
+      "id": "print-halftoneheartpattern",
+      "workId": "digital-gallery/2018年電繪作品/HalftoneHeartPattern",
+      "year": 2018,
+      "title": "Halftone Heart Pattern",
+      "art": {
+        "title": "Halftone Heart Pattern",
+        "date": "2018.03.15",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/HalftoneHeartPattern.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/HalftoneHeartPattern.webp"
+      },
+      "wall": "archive-b"
+    },
+    {
+      "id": "print-car",
+      "workId": "digital-gallery/2018年電繪作品/car",
+      "year": 2018,
+      "title": "Car",
+      "art": {
+        "title": "Car",
+        "date": "2018.04.16",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/car.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/car.webp"
+      },
+      "wall": "archive-b"
+    },
+    {
+      "id": "print-capsule",
+      "workId": "digital-gallery/2018年電繪作品/Capsule",
+      "year": 2018,
+      "title": "Capsule",
+      "art": {
+        "title": "Capsule",
+        "date": "2018.11.10",
+        "src": "../images/_thumbs/1600w/gallery/2018年電繪作品/Capsule.webp",
+        "thumb": "../images/_thumbs/400w/gallery/2018年電繪作品/Capsule.webp"
+      },
+      "wall": "archive-b"
+    }
+  ],
+  "installation": {
+    "hall": {
+      "palais": "./media/palais.glb",
+      "billetterie": "./media/billetterie.glb",
+      "concierge": "./media/concierge.glb",
+      "salons": "./media/salons.glb",
+      "bouquet": "./media/bouquet.glb"
+    },
+    "2022-02-26": {
+      "helianthus": "./media/helianthus.glb"
+    }
+  },
+  "scenography": {
+    "stone": "./media/museum-stone.webp",
+    "verde": "./media/museum-verde.webp",
+    "walnut": "./media/museum-walnut.webp",
+    "paris": "./media/museum-paris.webp",
+    "provence": "./media/museum-provence.webp",
+    "leaves": "./media/museum-leaves.webp",
+    "sea": "./media/museum-sea.webp",
+    "runner": "./media/museum-runner.webp",
+    "dome": "./media/museum-dome.webp",
+    "rose": "./media/museum-rose.webp",
+    "forest": "./media/museum-forest.webp",
+    "mosaic": "./media/museum-mosaic.webp"
+  }
 }

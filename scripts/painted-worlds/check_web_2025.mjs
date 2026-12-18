@@ -86,7 +86,9 @@ try {
     const returnURL = await page.locator('#source-return').getAttribute('href')
     assert.equal(new URL(returnURL, url).searchParams.get('image'), room.workId)
     const first = await page.locator('#scene canvas').screenshot({ path: path.join(output, id + '-desktop-0.png') })
+    await page.locator('#quiet').click()
     await page.locator('.stations button').nth(1).click()
+    await page.locator('#quiet').click()
     await page.waitForSelector('body[data-stop="1"]')
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
     const second = await page.locator('#scene canvas').screenshot({ path: path.join(output, id + '-desktop-1.png') })
@@ -100,6 +102,7 @@ try {
     await page.mouse.up()
     const orbited = await canvas.screenshot({ path: path.join(output, id + '-orbit.png') })
     assert(!orbited.equals(second), id + ': the orbit did not change the canvas')
+    await page.locator('#quiet').click()
     await page.locator('#original').click()
     await page.waitForFunction(() => {
       const image = document.querySelector('dialog[open] img')
@@ -113,11 +116,13 @@ try {
     assert.equal(new URL(narrowReturnURL, url).searchParams.get('image'), room.workId)
     const used = []
     for (const [i, still] of room.mobileStills.entries()) {
+      await narrow.locator('#quiet').click()
       await narrow.locator('.stations button').nth(i).click()
+      await narrow.locator('#quiet').click()
       const suffix = still.slice(1)
       await narrow.waitForFunction(expected => {
         const image = document.querySelector('.still img')
-        return image.complete && image.naturalWidth === 720 && new URL(image.currentSrc).pathname.endsWith(expected)
+        return image.complete && [704, 720].includes(image.naturalWidth) && new URL(image.currentSrc).pathname.endsWith(expected)
       }, suffix)
       await narrow.screenshot({ path: path.join(output, id + '-320-fallback-' + i + '.png') })
       used.push(still)

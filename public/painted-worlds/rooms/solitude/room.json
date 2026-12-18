@@ -6,11 +6,13 @@
   "model": "./rooms/solitude/scene.glb",
   "stills": [
     "./rooms/solitude/view-0.webp",
-    "./rooms/solitude/view-1.webp"
+    "./rooms/solitude/view-1.webp",
+    "./rooms/solitude/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/solitude/view-0-mobile.webp",
-    "./rooms/solitude/view-1-mobile.webp"
+    "./rooms/solitude/view-1-mobile.webp",
+    "./rooms/solitude/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -49,6 +51,22 @@
       ],
       "fov": 36,
       "mobileFov": 39
+    },
+    {
+      "label": "雨棚背面",
+      "description": "從背後向雨街看帽簷、提包與長椅，讓雨幕在人物之外延伸。",
+      "position": [
+        -0.65,
+        1.75,
+        -0.8
+      ],
+      "target": [
+        0.1,
+        1,
+        0.82
+      ],
+      "fov": 45,
+      "mobileFov": 56
     }
   ],
   "look": {

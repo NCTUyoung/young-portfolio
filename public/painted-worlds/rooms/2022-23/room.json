@@ -1,0 +1,64 @@
+{
+  "id": "2022-23",
+  "year": 2022,
+  "workId": "digital-gallery/2022年電繪作品/23",
+  "title": "心之權杖",
+  "model": "./rooms/2022-23/scene.glb",
+  "stills": [
+    "./rooms/2022-23/view-0.webp",
+    "./rooms/2022-23/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2022-23/view-0-mobile.webp",
+    "./rooms/2022-23/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "花間的權杖",
+      "description": "玫瑰色天光落在杖頭，花朵從座位兩側簇擁而上。",
+      "position": [
+        0.37,
+        0.98,
+        3.45
+      ],
+      "target": [
+        0.02,
+        0.79,
+        0
+      ],
+      "fov": 32,
+      "mobileFov": 40
+    },
+    {
+      "label": "緞帶與金心",
+      "description": "靠近花飾、蕾絲衣袖和權杖上的緞帶。",
+      "position": [
+        -0.78,
+        1.27,
+        1.97
+      ],
+      "target": [
+        0.03,
+        1.19,
+        0
+      ],
+      "fov": 31,
+      "mobileFov": 40
+    }
+  ],
+  "look": {
+    "sky": "#f7c5b6",
+    "fog": {
+      "color": "#f7c5b6",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff4df",
+    "fill": "#ffe2ed",
+    "ground": "#ecc6b7",
+    "keyIntensity": 1.98,
+    "fillIntensity": 0.68,
+    "skyIntensity": 1.13,
+    "shadowIntensity": 0.51
+  }
+}

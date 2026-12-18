@@ -6,11 +6,13 @@
   "model": "./rooms/2024-52/scene.glb",
   "stills": [
     "./rooms/2024-52/view-0.webp",
-    "./rooms/2024-52/view-1.webp"
+    "./rooms/2024-52/view-1.webp",
+    "./rooms/2024-52/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/2024-52/view-0-mobile.webp",
-    "./rooms/2024-52/view-1-mobile.webp"
+    "./rooms/2024-52/view-1-mobile.webp",
+    "./rooms/2024-52/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -54,6 +56,22 @@
         1.36,
         -0.32
       ]
+    },
+    {
+      "label": "晶心俯望",
+      "description": "從較高的正前方俯望雙晶心、裙擺和圓椅的空間關係。",
+      "position": [
+        0.35,
+        3.35,
+        3.1
+      ],
+      "target": [
+        -0.3,
+        1.35,
+        -0.3
+      ],
+      "fov": 43,
+      "mobileFov": 54
     }
   ],
   "look": {

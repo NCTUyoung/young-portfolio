@@ -3826,3 +3826,4 @@ void main() {
 
 // Expose the existing Three.js primitives used by the hall installation.
 export { Ji as BoxGeometry, Ys as PlaneGeometry, xi as MeshStandardMaterial };
+export { _n as WebGLRenderTarget, qs as DepthTexture, dn as ShaderMaterial, Ot as BufferGeometry, ft as BufferAttribute };

@@ -1,0 +1,64 @@
+{
+  "id": "2021-01-14",
+  "year": 2021,
+  "workId": "digital-gallery/2021年電繪作品/01-14",
+  "title": "熊的號角",
+  "model": "./rooms/2021-01-14/scene.glb",
+  "stills": [
+    "./rooms/2021-01-14/view-0.webp",
+    "./rooms/2021-01-14/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2021-01-14/view-0-mobile.webp",
+    "./rooms/2021-01-14/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "玩偶的合奏",
+      "description": "紅色蝴蝶結的熊坐在身旁，長著翅膀的小熊圍成半圈。",
+      "position": [
+        1.22,
+        1.64,
+        3.09
+      ],
+      "target": [
+        0.084,
+        0.77,
+        0.01
+      ],
+      "fov": 33,
+      "mobileFov": 48
+    },
+    {
+      "label": "耳尖的光",
+      "description": "沿著飛熊的號角望向髮梢與眼神。",
+      "position": [
+        -0.15,
+        1.26,
+        1.83
+      ],
+      "target": [
+        0.21,
+        1.06,
+        0.01
+      ],
+      "fov": 32,
+      "mobileFov": 40
+    }
+  ],
+  "look": {
+    "sky": "#f5dfc7",
+    "fog": {
+      "color": "#f5dfc7",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff4df",
+    "fill": "#ffe2ed",
+    "ground": "#ecc6b7",
+    "keyIntensity": 1.98,
+    "fillIntensity": 0.68,
+    "skyIntensity": 1.13,
+    "shadowIntensity": 0.51
+  }
+}

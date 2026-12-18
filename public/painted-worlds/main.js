@@ -1,15 +1,31 @@
-import { hallWallForYear } from './hall-hanging.js'
+import { printTicket } from './effects/admission.js'
+import { hallWallForYear, wallAngles } from './hall-hanging.js'
 
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
 const shell = $('#scene')
 const still = $('.still')
+const arrivalTitle = $('#arrival-title')
+const arrivalStage = $('#arrival-stage')
+
+// Allow a preview to paint before creating a WebGL context or releasing the previous scene.
+function afterPaint() {
+  return document.hidden ? Promise.resolve() : new Promise(resolve => {
+    requestAnimationFrame(() => setTimeout(resolve, 0))
+  })
+}
 const dialog = $('dialog')
 const roomTitle = $('#room-title')
 const index = $('.room-index')
 const doors = $('.doors')
 const years = $('.years')
 const hallView = $('#hall-view')
+const walkButton = $('#walk-toggle')
+const walkEnter = $('#walk-enter')
+const quiet = $('#quiet')
+const guide = $('#guide')
+const resumeWalk = $('#resume-walk')
+const previewWall = $('#wall-preview')
 const mobile = matchMedia('(max-width: 650px)')
 const isEmbedded = document.documentElement.dataset.embed === '1'
 const source = new URLSearchParams(location.search).get('from')
@@ -38,14 +54,16 @@ async function mount() {
       readJSON('./work-registry.json')
     ])
   } catch {
+    shell.setAttribute('aria-busy', 'false')
     shell.dataset.ready = 'true'
-    $('#hint').textContent = $('#status').textContent = '展覽資料未能載入，請重新整理。'
+    $('#status').className = 'notice'
+    $('#status').textContent = '展覽資料未能載入，請重新整理。'
     return
   }
   const works = new Map(registry.map(work => [work.id, work]))
   const yearOptions = [...new Set(registry.map(work => work.year))].sort((a, b) => a - b)
-  const wallsByYear = new Map(yearOptions.map(option => [option, hallWallForYear(option)]))
-  const yearsByWall = new Map([...wallsByYear].map(([option, wall]) => [wall, option]))
+  const paintings = [...registry, ...(data.archive ?? [])]
+  const artById = new Map(paintings.map(item => [item.id, item]))
   const stops = $('.stations')
   const keys = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'near', ArrowDown: 'far', '+': 'near', '-': 'far' }
 
@@ -56,6 +74,7 @@ async function mount() {
 
   const savedWork = works.get(history.state?.paintedWorldsWork)
   const origin = source === 'work' ? (savedWork ?? works.get(roomFromHash())) : undefined
+  $('#gallery-link').hidden = isEmbedded || location.protocol === 'file:'
   if (!isEmbedded) {
     const link = $('#source-return')
     if (source === 'home') {
@@ -87,6 +106,16 @@ async function mount() {
   let engine
   let enginePromise
   let revision = 0
+  let walking = false
+  let pausedPose
+  let wallSelected = false
+  let previewing = false
+  let savedWalk
+  let savedView
+  let reticle
+  let archivePose
+  let wall = hallView.value
+  let hallYear = year
 
   function view() {
     if (room === 'hall') {
@@ -98,24 +127,132 @@ async function mount() {
     return mobile.matches ? { ...v, target: v.mobileTarget ?? v.target, fov: v.mobileFov } : v
   }
 
-  const yearWorks = () => registry.filter(work => work.year === year)
+  const yearWorks = () => paintings.filter(work => work.year === year)
+  const wallName = name => name.startsWith('archive') ? '2018　原畫' : name + '　展牆'
 
-  async function hangHall(run) {
-    const count = await engine.hangPaintings(registry)
-    if (room !== 'hall' || run !== revision || count === undefined) return
-    if (count === registry.length) {
-      shell.dataset.hangingCount = String(count)
-      shell.dataset.hangingYear = String(year)
-    } else $('#status').textContent = '部分掛畫未能載入，仍可從作品索引進入展間。'
+  // Plan and camera use the same coordinates. North in the plan is the garden.
+  const vertices = Array.from({ length: 10 }, (_, i) => {
+    const angle = (i + .5) * Math.PI / 5
+    return [-12.62 * Math.sin(angle), -12.62 * Math.cos(angle)].join(',')
+  })
+  $('#floor-plan').setAttribute('d', 'M' + vertices.join('L') + 'Z')
+  for (const [name, degrees] of Object.entries(wallAngles)) {
+    const angle = degrees * Math.PI / 180
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+    label.setAttribute('x', -14.3 * Math.sin(angle))
+    label.setAttribute('y', -14.3 * Math.cos(angle))
+    label.textContent = name.startsWith('archive') ? '18' : name.slice(-2)
+    $('#locator').append(label)
+  }
+
+  const services = { billetterie: '領取免費紀念票', concierge: '查詢展間導覽' }
+  const visitor = $('#visitor')
+  const locationLabel = $('#wall-name')
+  const navigation = {
+    stick: $('#walk-stick'),
+    source: id => artById.get(id)?.art.src,
+    onPose({ x, z, yaw, pitch }) {
+      shell.dataset.walkX = x.toFixed(3)
+      shell.dataset.walkZ = z.toFixed(3)
+      shell.dataset.walkYaw = yaw.toFixed(4)
+      shell.dataset.walkPitch = pitch.toFixed(4)
+      visitor.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (-yaw * 180 / Math.PI) + ')')
+      // Find the wall at the end of the viewing ray, including off-centre positions.
+      let nearest = Infinity
+      let facing = ''
+      for (let i = -4; i <= 5; i++) {
+        const a = i * Math.PI / 5
+        const alignment = Math.cos(yaw - a)
+        if (alignment <= 0) continue
+        const d = (12 + x * Math.sin(a) + z * Math.cos(a)) / alignment
+        if (d >= nearest) continue
+        nearest = d
+        facing = i === 0 ? '庭園' : i === 5 ? '入口' : wallName(Object.keys(wallAngles).find(k => wallAngles[k] === i * 36))
+      }
+      if (locationLabel.textContent !== facing) locationLabel.textContent = facing
+    },
+    onAim(id) {
+      reticle = id
+      walkEnter.hidden = !id
+      if (id) walkEnter.textContent = services[id] ?? ((works.has(id) ? '進入' : '看原畫') + '《' + artById.get(id).title + '》')
+    }
+  }
+
+  // The scene stays fixed to the viewport. The guide never changes its size.
+  function setWalking(active, pose) {
+    walking = active
+    shell.dataset.walking = String(active)
+    $('#walk-hud').hidden = !active
+    if (active) {
+      engine.walk(pose)
+      canvas.focus({ preventScroll: true })
+    } else engine?.stopWalk()
+  }
+
+  function setGuide(open, preview = false) {
+    const hall = room === 'hall'
+    guide.hidden = !open
+    if (open) document.body.dataset.guide = 'open'
+    else delete document.body.dataset.guide
+    if (hall) {
+      if (open) wallSelected = false
+      previewing = preview
+      if (walking) {
+        pausedPose = engine.pose()
+        setWalking(false)
+      }
+      if (!open && live) {
+        if (preview) {
+          pausedPose = undefined
+          engine.setView(view())
+        } else {
+          if (closeup) {
+            closeup = false
+            hallView.value = viewBeforeCloseup
+            engine.setView(view())
+          }
+          setWalking(true, wallSelected ? undefined : pausedPose)
+          pausedPose = undefined
+        }
+      }
+    }
+    refresh()
+    if (open) {
+      guide.scrollTop = 0
+      roomTitle.focus({ preventScroll: true })
+    } else if (live) canvas.focus({ preventScroll: true })
+    else (hall ? walkButton : quiet).focus({ preventScroll: true })
+  }
+
+  function openPainting(id) {
+    if (!id || room !== 'hall') return
+    if (Object.hasOwn(services, id)) openService(id)
+    else if (works.has(id)) goToRoom(id)
+    else if (artById.has(id)) openOriginal(id)
+  }
+
+  function focusWall(name) {
+    // Choosing from the index may preview a different wall. Keep the visitor’s
+    // location until they explicitly resume walking from that wall.
+    wallSelected = true
+    savedView = savedWalk = undefined
+    closeup = false
+    hallView.value = name
+    if (name !== 'overview') year = name.startsWith('archive') ? 2018 : Number(name)
+    renderDoors()
+    refresh()
+    if (live) engine.setView(view(), true)
+    if (shell.dataset.hangingCount) shell.dataset.hangingYear = String(year)
   }
 
   function renderDoors() {
-    for (const button of years.children) button.setAttribute('aria-pressed', String(Number(button.dataset.year) === year))
+    for (const button of years.children) button.setAttribute('aria-pressed', String(Number(button.dataset.year ?? 2018) === year))
     const selection = yearWorks()
     doors.replaceChildren(...selection.map(work => {
       const link = document.createElement('a')
-      link.href = '#' + work.id
-      link.dataset.door = work.id
+      link.href = works.has(work.id) ? '#' + work.id : work.art.src
+      if (work.wall) link.dataset.print = work.id
+      else link.dataset.door = work.id
       const image = document.createElement('img')
       image.width = 54
       image.height = 70
@@ -129,27 +266,21 @@ async function mount() {
       link.onclick = event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         event.preventDefault()
-        goToRoom(work.id)
+        openPainting(work.id)
       }
       return link
     }))
+    doors.scrollTop = 0
     $('#status').textContent = year + ' 年，' + selection.length + ' 幅作品'
   }
 
+  $('#archive-toggle').onclick = () => focusWall(hallView.value === 'archive-a' ? 'archive-b' : 'archive-a')
   for (const option of yearOptions) {
     const button = document.createElement('button')
     button.type = 'button'
     button.dataset.year = String(option)
     button.textContent = String(option)
-    button.onclick = () => {
-      year = option
-      closeup = false
-      hallView.value = wallsByYear.get(option)
-      renderDoors()
-      refresh()
-      if (shell.dataset.hangingCount === String(registry.length)) shell.dataset.hangingYear = String(year)
-      if (live) engine.setView(view(), true)
-    }
+    button.onclick = () => focusWall(hallWallForYear(option))
     years.append(button)
   }
 
@@ -176,11 +307,13 @@ async function mount() {
     }
     const previousWorld = document.body.dataset.world
     document.body.dataset.world = room
+    document.body.dataset.immersive = hall ? (walking ? 'walk' : 'hall') : 'art'
     if (isEmbedded && (previousWorld === 'hall') !== hall) {
       window.parent.postMessage({ type: 'painted-world:room', open: !hall }, location.origin)
     }
     document.body.dataset.mode = live ? 'webgl' : 'stills'
     document.body.dataset.stop = String(station)
+    $('#visitor-services').hidden = !hall
     $('#sculpture').hidden = !hall
     $('#sculpture').textContent = closeup ? '回到展廊' : '近看雕像'
     $('.room-route').hidden = hall
@@ -217,74 +350,129 @@ async function mount() {
       button.querySelector('.station-cue').textContent = position === station ? '目前站點' : position === station + 1 ? '下一站' : ''
     })
 
-    if (!live && hall && !closeup && year !== yearOptions.at(-1)) {
-      setStill(`./media/hall-${year}.webp`, `./media/hall-${year}-mobile.webp`, description)
+    $('#back').hidden = hall
+    walkButton.hidden = !hall
+    walkButton.setAttribute('aria-expanded', String(hall && !guide.hidden))
+    walkButton.querySelector('span').textContent = guide.hidden ? '作品索引' : live ? '繼續走動' : '收起索引'
+    resumeWalk.hidden = !hall || walking || !guide.hidden || !live
+    previewWall.hidden = !hall
+    previewWall.textContent = closeup ? '只看雕像' : hallView.value === 'overview' ? '只看全景' : '只看展牆'
+    quiet.hidden = hall
+    quiet.setAttribute('aria-expanded', String(!hall && !guide.hidden))
+    quiet.textContent = guide.hidden ? '展開導覽' : '收起導覽'
+    if (!live && hall && !closeup && hallView.value !== 'overview') {
+      const stillName = './media/hall-' + hallView.value
+      setStill(stillName + '.webp', stillName + '-mobile.webp', description)
     } else if (!live) {
       const src = settings?.stills[shot] ?? work.art.thumb
       setStill(src, settings?.mobileStills?.[shot] ?? src, description)
     }
-    still.hidden = live
+    still.hidden = live && !loading
+    if (loading && arrivalTitle.textContent !== title) arrivalTitle.textContent = title
+    shell.setAttribute('aria-busy', String(loading))
     shell.dataset.ready = String(!loading)
     shell.dataset.preview = String(!settings)
     canvas.tabIndex = live ? 0 : -1
-    if (live) canvas.setAttribute('aria-label', description.replace(/。$/, '') + '。可用方向鍵調整角度與遠近。')
+    if (live) canvas.setAttribute('aria-label', walking ? '自由走動。方向鍵移動，Q、E 轉身，拖曳環看，按 Enter 進入畫作，Esc 開啟作品索引。' : description.replace(/。$/, '') + '。可用方向鍵調整角度與遠近。')
     canvas.setAttribute('aria-hidden', String(!live))
     $('.view-tools').hidden = !live
-    hallView.hidden = !hall || !live
+    hallView.hidden = !hall
     $('#view-caption').hidden = !point
     $('#view-caption').textContent = point ? description : ''
     $('#hint').textContent = !settings ? '展間準備中，原作已可觀看。'
-      : live ? (hall ? '點掛畫進入展間，選年份可近看整面牆。' : '拖曳環看，可用雙指縮放。')
+      : live ? (hall ? '點選掛畫，或選年份移到展牆。' : '拖曳環看，可用雙指縮放。')
       : loading ? '立體場景載入中。' : (hall ? '從作品索引進入畫中展間。' : '目前顯示展間定格。')
   }
 
   async function showScene() {
     const run = ++revision
     loading = Object.hasOwn(data.models, room)
+    arrivalStage.textContent = '載入中'
     refresh()
     if (!loading) return
-    enginePromise ??= import('./renderer.js')
-      .then(({ createExhibition }) => createExhibition(canvas, data, goToRoom))
+    const preview = afterPaint()
+    enginePromise ??= Promise.all([import('./renderer.js'), preview])
+      .then(([{ createExhibition }]) => createExhibition(canvas, data, openPainting, navigation))
       .catch(() => undefined)
+    await preview
+    if (run !== revision) return
     engine = await enginePromise
     if (run !== revision) return
     if (engine) {
       try {
         const shown = await engine.show(room, view())
         if (run !== revision) return
-        live = shown
-        // The visitor may choose another station while the room is loading.
         if (shown) {
-          engine.setView(view())
-          if (room === 'hall') void hangHall(run)
+          const hall = room === 'hall'
+          let count
+          if (hall) {
+            arrivalStage.textContent = '載入展牆'
+            count = await engine.hangPaintings(paintings)
+            if (run !== revision) return
+          }
+          arrivalStage.textContent = '準備光影'
+          await engine.prepare()
+          if (run !== revision) return
+          // A visitor can change the station or open the guide during loading.
+          engine.setView(hall && savedView ? savedView : view())
+          if (hall) {
+            if (guide.hidden && !previewing) setWalking(true, savedWalk)
+            else if (!guide.hidden) pausedPose = savedWalk
+            savedWalk = undefined
+          }
+          engine.present()
+          await new Promise(resolve => requestAnimationFrame(resolve))
+          if (run !== revision) return
+          live = true
+          if (hall) {
+            shell.dataset.hangingCount = String(count)
+            shell.dataset.hangingYear = String(year)
+            if (count !== paintings.length) $('#status').textContent = '部分掛畫未能載入，仍可從作品索引進入。'
+          }
         }
-      } catch {
+      } catch (error) {
         if (run !== revision) return
+        if (walking) setWalking(false)
         engine.clear()
+        console.warn('Using the still image for', room, error)
       }
     }
     loading = false
     refresh()
+    if (walking) canvas.focus({ preventScroll: true })
   }
 
   function onRoomChange(id) {
     if (id === room) return
+    archivePose = undefined
     if (dialog.open) dialog.close()
-    engine?.clear()
+    if (room === 'hall') {
+      wall = hallView.value
+      // History may open an earlier room after the visitor changed the active wall.
+      const incomingYear = works.get(id)?.year ?? year
+      hallYear = walking ? year : incomingYear
+      if (!walking && incomingYear !== year) wall = hallWallForYear(hallYear)
+      savedWalk = walking ? engine.pose() : pausedPose
+      savedView = live && !walking && !closeup && incomingYear === year ? engine.currentView() : undefined
+    }
+    if (walking) setWalking(false)
+    pausedPose = undefined
+    previewing = wallSelected = false
+    guide.hidden = true
+    delete document.body.dataset.guide
     delete shell.dataset.hangingYear
     delete shell.dataset.hangingCount
-    if (room === 'hall' && closeup) hallView.value = viewBeforeCloseup
     room = id
-    const roomYear = works.get(room)?.year
-    if (roomYear !== undefined && roomYear !== year) {
-      year = roomYear
-      doors.replaceChildren()
+    if (room === 'hall') {
+      year = hallYear
+      hallView.value = wall
+      renderDoors()
     }
     station = 0
     closeup = live = false
     void showScene()
-    roomTitle.focus({ preventScroll: true })
-    window.scrollTo(0, 0)
+    const control = room === 'hall' ? walkButton : $('#back')
+    control.focus({ preventScroll: true })
   }
 
   function goToRoom(id) {
@@ -301,18 +489,70 @@ async function mount() {
     refresh()
     if (live) engine.setView(view(), true)
   }
-  hallView.onchange = () => {
-    closeup = false
-    if (yearsByWall.has(hallView.value)) {
-      year = yearsByWall.get(hallView.value)
-      renderDoors()
-      if (shell.dataset.hangingCount === String(registry.length)) shell.dataset.hangingYear = String(year)
-    }
-    refresh()
-    if (live) engine.setView(view(), true)
+  hallView.onchange = () => focusWall(hallView.value)
+  walkButton.onclick = () => setGuide(guide.hidden)
+  resumeWalk.onclick = () => setGuide(false)
+  previewWall.onclick = () => setGuide(false, true)
+  walkEnter.onclick = () => openPainting(reticle)
+  quiet.onclick = () => setGuide(guide.hidden)
+
+  function adjacent(step) {
+    const at = registry.findIndex(item => item.id === room)
+    if (at >= 0) goToRoom(registry[(at + step + registry.length) % registry.length].id)
   }
-  $('#original').onclick = () => {
-    const { art } = works.get(room)
+  $('#previous').onclick = () => adjacent(-1)
+  $('#next').onclick = () => adjacent(1)
+
+  let ticket
+  const directions = $('#directions')
+  const saveTicket = $('#save-ticket')
+  function openService(id) {
+    if (room !== 'hall' || dialog.open) return
+    if (walking) {
+      archivePose = engine.pose()
+      engine.stopWalk()
+    }
+    const isTicket = id === 'billetterie'
+    dialog.dataset.service = id
+    $('#original-title').textContent = isTicket ? '售票處・入館紀念票' : '服務台・展間導覽'
+    const image = dialog.querySelector('img')
+    image.hidden = !isTicket
+    $('#original-date').hidden = !isTicket
+    directions.hidden = isTicket
+    saveTicket.hidden = !isTicket
+    if (isTicket) {
+      ticket ??= printTicket()
+      image.src = saveTicket.href = ticket
+      image.alt = '畫界迴廊全館參觀券'
+      $('#original-date').textContent = '全館免費參觀。這張紀念票可以存到你的裝置。'
+    }
+    dialog.showModal()
+  }
+  $('#ticket-desk').onclick = () => openService('billetterie')
+  $('#service-desk').onclick = () => openService('concierge')
+  $('#show-plan').onclick = () => {
+    dialog.close()
+    archivePose = undefined
+    setGuide(true)
+  }
+  for (const [id, title] of [['2021-e39','橙香露台'],['2022-07-12','午後茶桌'],['2023-20','海風停靠'],
+    ['2024-28','紅藍迴廊'],['2025-36','雙子'],['stage','紅色舞台']]) {
+    const work = works.get(id)
+    if (!work) continue
+    const link = document.createElement('button')
+    link.type = 'button'
+    link.dataset.tour = id
+    link.textContent = work.year + '　' + title + '　↗'
+    link.onclick = () => goToRoom(id)
+    directions.querySelector('nav').append(link)
+  }
+
+  function openOriginal(id) {
+    if (walking) {
+      archivePose = engine.pose()
+      engine.stopWalk()
+    }
+    const { art } = artById.get(id)
     $('#original-title').textContent = art.title
     $('#original-date').textContent = art.date + '　數位繪畫'
     const image = dialog.querySelector('img')
@@ -320,9 +560,20 @@ async function mount() {
     image.alt = art.title
     dialog.showModal()
   }
+  $('#original').onclick = () => openOriginal(room)
   $('#close').onclick = () => dialog.close()
   dialog.addEventListener('close', () => {
-    if (!dialog.open) dialog.querySelector('img').removeAttribute('src')
+    if (!dialog.open) {
+      delete dialog.dataset.service
+      directions.hidden = saveTicket.hidden = true
+      dialog.querySelector('img').hidden = $('#original-date').hidden = false
+      dialog.querySelector('img').removeAttribute('src')
+    }
+    if (archivePose && walking && live) {
+      engine.walk(archivePose)
+      canvas.focus({ preventScroll: true })
+    }
+    archivePose = undefined
   })
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return
@@ -334,28 +585,45 @@ async function mount() {
     button.onclick = () => { if (live) engine.move(button.dataset.move) }
   }
   canvas.onkeydown = event => {
-    if (keys[event.key] && live) {
+    if (!walking && keys[event.key] && live) {
       event.preventDefault()
       engine.move(keys[event.key])
     }
   }
+  window.addEventListener('keydown', event => {
+    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || dialog.open) return
+    // The host dialog owns browser fullscreen, even when loading just focused the canvas.
+    if (event.key === 'Escape' && isEmbedded && window.parent.document.fullscreenElement) return
+    if (event.key === 'Escape' && (!guide.hidden || walking || previewing || !isEmbedded)) {
+      event.preventDefault()
+      if (event.repeat) return
+      if (!guide.hidden || previewing) setGuide(false)
+      else if (room === 'hall') setGuide(true)
+      else goToRoom('hall')
+    } else if (walking && event.key === 'Enter' && reticle && event.target === canvas) {
+      event.preventDefault()
+      if (!event.repeat) openPainting(reticle)
+    }
+  }, true)
   canvas.addEventListener('exhibit-lost', () => {
     ++revision
     delete shell.dataset.hangingYear
     delete shell.dataset.hangingCount
+    if (walking) setWalking(false)
+    savedWalk = savedView = undefined
     live = loading = false
     refresh()
   })
   canvas.addEventListener('exhibit-restored', showScene)
   mobile.addEventListener('change', () => {
-    if (live) engine.setView(view())
+    if (live && !walking) engine.setView(view())
     refresh()
   })
   let resizeFrame = 0
   window.addEventListener('resize', () => {
     cancelAnimationFrame(resizeFrame)
     resizeFrame = requestAnimationFrame(() => {
-      if (room === 'hall' && live && !closeup) engine.setView(view())
+      if (room === 'hall' && live && !closeup && !walking) engine.setView(view())
     })
   })
   window.addEventListener('hashchange', () => onRoomChange(roomFromHash()))

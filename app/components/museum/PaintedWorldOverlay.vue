@@ -138,8 +138,7 @@ defineExpose({ open })
 
 .world-panel {
   position: relative;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  display: block;
   block-size: 100%;
   background: var(--museum-paper);
 }
@@ -151,30 +150,25 @@ defineExpose({ open })
 }
 
 .world-toolbar {
-  display: flex;
-  justify-content: flex-end;
-  gap: clamp(12px, 2vw, 24px);
-  padding: env(safe-area-inset-top, 0px) clamp(12px, 3vw, 32px) 0;
-  border-bottom: 1px solid var(--museum-line);
-}
-
-.world-panel[data-room-open='true'] { display: block; }
-.world-panel[data-room-open='true'] .world-toolbar {
   position: absolute;
   z-index: 1;
-  top: calc(env(safe-area-inset-top, 0px) + clamp(8px, 1.6vw, 24px));
-  right: max(env(safe-area-inset-right, 0px), clamp(8px, 1.6vw, 24px));
-  gap: 4px;
-  padding: 0 4px;
-  border: 0;
-  background: color-mix(in srgb, var(--museum-paper) 94%, transparent);
+  top: max(env(safe-area-inset-top, 0px), clamp(10px, 1.5vw, 18px));
+  right: max(env(safe-area-inset-right, 0px), clamp(10px, 1.5vw, 18px));
+  display: flex;
+  gap: 2px;
+  padding: 0 3px;
+  color: #fffaf1;
+  border: 1px solid #fff4dc70;
+  border-radius: 4px;
+  background: rgb(35 29 23 / 82%);
+  backdrop-filter: blur(12px);
 }
 
 .world-toolbar button {
   min-block-size: 44px;
   padding-inline: 8px;
   color: inherit;
-  font-size: 0.875rem;
+  font-size: clamp(12px, 2.5vw, 14px);
 }
 
 .world-toolbar button:hover { text-decoration: underline; text-underline-offset: .24em; }

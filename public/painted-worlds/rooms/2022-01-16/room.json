@@ -1,0 +1,64 @@
+{
+  "id": "2022-01-16",
+  "year": 2022,
+  "workId": "digital-gallery/2022年電繪作品/01-16",
+  "title": "銀蓮花開",
+  "model": "./rooms/2022-01-16/scene.glb",
+  "stills": [
+    "./rooms/2022-01-16/view-0.webp",
+    "./rooms/2022-01-16/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2022-01-16/view-0-mobile.webp",
+    "./rooms/2022-01-16/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "指間的風",
+      "description": "在銀蓮花環繞的座椅上，她捧起雙手，白鳥從身旁掠過。",
+      "position": [
+        0.165,
+        1.06,
+        3.31
+      ],
+      "target": [
+        0,
+        0.799,
+        0
+      ],
+      "fov": 34,
+      "mobileFov": 48
+    },
+    {
+      "label": "帽邊的緞帶",
+      "description": "轉過裙襬，靠近雙手與帽邊的紅色緞帶。",
+      "position": [
+        0.72,
+        1.42,
+        1.56
+      ],
+      "target": [
+        -0.081,
+        1.249,
+        0
+      ],
+      "fov": 28,
+      "mobileFov": 36
+    }
+  ],
+  "look": {
+    "sky": "#a8d9cf",
+    "fog": {
+      "color": "#a8d9cf",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff0dc",
+    "fill": "#e1f2ff",
+    "ground": "#eac9b6",
+    "keyIntensity": 1.9,
+    "fillIntensity": 0.76,
+    "skyIntensity": 1.15,
+    "shadowIntensity": 0.51
+  }
+}

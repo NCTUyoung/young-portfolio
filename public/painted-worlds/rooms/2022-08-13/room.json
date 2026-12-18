@@ -1,0 +1,64 @@
+{
+  "id": "2022-08-13",
+  "year": 2022,
+  "workId": "digital-gallery/2022年電繪作品/自創08-13",
+  "title": "風中的藍",
+  "model": "./rooms/2022-08-13/scene.glb",
+  "stills": [
+    "./rooms/2022-08-13/view-0.webp",
+    "./rooms/2022-08-13/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2022-08-13/view-0-mobile.webp",
+    "./rooms/2022-08-13/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "風與花",
+      "description": "藍色髮束在白裙兩側舒展，蝴蝶停在黃色花叢上方。",
+      "position": [
+        0.05,
+        1.06,
+        3.77
+      ],
+      "target": [
+        0,
+        0.94,
+        0
+      ],
+      "fov": 32,
+      "mobileFov": 45
+    },
+    {
+      "label": "閉眼的瞬間",
+      "description": "靠近髮結，從側面看長髮交疊的弧度。",
+      "position": [
+        -0.69,
+        1.62,
+        1.79
+      ],
+      "target": [
+        0,
+        1.425,
+        0
+      ],
+      "fov": 32,
+      "mobileFov": 41
+    }
+  ],
+  "look": {
+    "sky": "#b6dcf4",
+    "fog": {
+      "color": "#b6dcf4",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#f4f5ff",
+    "fill": "#bdd5f2",
+    "ground": "#b7bbbd",
+    "keyIntensity": 1.94,
+    "fillIntensity": 0.72,
+    "skyIntensity": 1.12,
+    "shadowIntensity": 0.51
+  }
+}

@@ -6,11 +6,13 @@
   "model": "./rooms/diamond/scene.glb",
   "stills": [
     "./rooms/diamond/view-0.webp",
-    "./rooms/diamond/view-1.webp"
+    "./rooms/diamond/view-1.webp",
+    "./rooms/diamond/view-2.webp"
   ],
   "mobileStills": [
     "./rooms/diamond/view-0-mobile.webp",
-    "./rooms/diamond/view-1-mobile.webp"
+    "./rooms/diamond/view-1-mobile.webp",
+    "./rooms/diamond/view-2-mobile.webp"
   ],
   "views": [
     {
@@ -49,6 +51,22 @@
         2.19,
         -0.08
       ]
+    },
+    {
+      "label": "晶瓣與落腳",
+      "description": "從低側角看裙瓣、腳尖和劍尖，背後月盤拉開光影層次。",
+      "position": [
+        1.85,
+        1.1,
+        2.65
+      ],
+      "target": [
+        -0.12,
+        1.32,
+        -0.1
+      ],
+      "fov": 41,
+      "mobileFov": 52
     }
   ],
   "look": {

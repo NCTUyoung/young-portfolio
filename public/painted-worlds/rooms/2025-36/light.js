@@ -168,6 +168,24 @@ function lightMesh(geometry, fragment, uniforms = {}, vertex = planeVertex) {
   return mesh
 }
 
+function arcadeFrame(room, x, z, color) {
+  const enamel = new T.MeshStandardMaterial({color,metalness:.48,roughness:.27})
+  const brass = new T.MeshStandardMaterial({color:0xb47a3e,metalness:.7,roughness:.28})
+  const bar = (name, sx, sy, sz, px, py) => {
+    const mesh = new T.Mesh(new T.BoxGeometry(sx,sy,sz),
+      name === 'trim' ? brass : enamel)
+    mesh.name = `Twins | receding ${name}`
+    mesh.position.set(px,py,z)
+    mesh.raycast = () => {}
+    room.add(mesh)
+  }
+  bar('pillar',.12,2.45,.18,x-.78,1.22)
+  bar('pillar',.12,2.45,.18,x+.78,1.22)
+  bar('lintel',1.7,.17,.18,x,2.51)
+  bar('trim',1.72,.045,.23,x,2.39)
+  bar('trim',1.72,.035,.2,x,.09)
+}
+
 function dust(seconds) {
   const count = 158
   const geometry = new T.PlaneGeometry(1, 1, 2 * count - 1, 1)
@@ -191,6 +209,11 @@ function dust(seconds) {
 }
 
 export function lightTwins({ room, primary }) {
+  // Actual enamel and brass frames retain depth when the visitor walks sideways.
+  arcadeFrame(room,-2.35,-1.48,0x164c8e)
+  arcadeFrame(room,2.38,-1.48,0x8e263a)
+  arcadeFrame(room,-2.22,-1.81,0x173761)
+  arcadeFrame(room,2.25,-1.81,0x5e1f34)
   const seconds = { value: 0 }
   const mist = lightMesh(new T.PlaneGeometry(10, 5), air)
   mist.position.set(.70, 1.14, -1.88)
@@ -205,7 +228,13 @@ export function lightTwins({ room, primary }) {
   const flecks = dust(seconds)
   const rearFill = new T.PointLight(0xffead8, 0, 4.2)
   rearFill.position.set(0, 1.72, -1.13)
-  room.add(mist, pool, flecks, rearFill)
+  const leftArm = new T.PointLight(0x8dc8ff, .68, .95, 2)
+  leftArm.name = 'Twins | cool separation between left arm and uniform'
+  leftArm.position.set(-.38, 1.27, .49)
+  const rightArm = new T.PointLight(0xffc5b3, .68, .95, 2)
+  rightArm.name = 'Twins | warm separation between right arm and uniform'
+  rightArm.position.set(.27, 1.28, .46)
+  room.add(mist, pool, flecks, rearFill, leftArm, rightArm)
   const rings = []
   for (const [side, x, y, z, yaw, radius, color] of [
     [-1, -.51, .81, -1.16, .18, .477, [.04,.44,1]],

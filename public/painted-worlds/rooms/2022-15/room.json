@@ -1,0 +1,64 @@
+{
+  "id": "2022-15",
+  "year": 2022,
+  "workId": "digital-gallery/2022年電繪作品/15",
+  "title": "綠蔭小憩",
+  "model": "./rooms/2022-15/scene.glb",
+  "stills": [
+    "./rooms/2022-15/view-0.webp",
+    "./rooms/2022-15/view-1.webp"
+  ],
+  "mobileStills": [
+    "./rooms/2022-15/view-0-mobile.webp",
+    "./rooms/2022-15/view-1-mobile.webp"
+  ],
+  "views": [
+    {
+      "label": "葉間停留",
+      "description": "順著斜伸的粉紅花枝看向屈膝而坐的人物。",
+      "position": [
+        0.28,
+        0.96,
+        2.86
+      ],
+      "target": [
+        0,
+        0.62,
+        0
+      ],
+      "fov": 32,
+      "mobileFov": 48
+    },
+    {
+      "label": "扶額",
+      "description": "繞向外套的袖口，從側面看手掌和髮絲。",
+      "position": [
+        0.77,
+        1.17,
+        1.64
+      ],
+      "target": [
+        0.09,
+        0.91,
+        0.04
+      ],
+      "fov": 28,
+      "mobileFov": 37
+    }
+  ],
+  "look": {
+    "sky": "#213d35",
+    "fog": {
+      "color": "#213d35",
+      "near": 6.8,
+      "far": 24
+    },
+    "key": "#fff3d7",
+    "fill": "#d3e4fb",
+    "ground": "#8c9278",
+    "keyIntensity": 2.21,
+    "fillIntensity": 0.64,
+    "skyIntensity": 0.96,
+    "shadowIntensity": 0.51
+  }
+}

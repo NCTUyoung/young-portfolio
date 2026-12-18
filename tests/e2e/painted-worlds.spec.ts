@@ -1,6 +1,33 @@
 import { expect, test } from '@playwright/test'
+import type { FrameLocator, Locator, Page } from '@playwright/test'
 import { expectPaintedWorldDialog } from './painted-world-dialog'
 import { waitForSiteHydration } from './site-ready'
+
+async function expectSceneFillsWindow(scene: Locator) {
+  await expect.poll(() => scene.evaluate(element => {
+    const bounds = element.getBoundingClientRect()
+    return Math.max(...[bounds.left, bounds.top, bounds.right - innerWidth, bounds.bottom - innerHeight].map(Math.abs))
+  })).toBeLessThanOrEqual(2)
+}
+
+async function openHallIndex(view: Page | FrameLocator) {
+  await expect(view.locator('.room-index')).toBeHidden()
+  await view.locator('#walk-toggle').click()
+  await expect(view.locator('.room-index')).toBeVisible()
+  await expect(view.locator('#scene')).toHaveAttribute('data-walking', 'false')
+  await expectSceneFillsWindow(view.locator('#scene'))
+}
+
+async function expectImmersiveRoom(view: Page | FrameLocator, title: string) {
+  await expect(view.locator('body')).toHaveAttribute('data-immersive', 'art')
+  await expect(view.locator('#room-title')).toHaveText(title)
+  await expect(view.locator('#room-title')).toBeHidden()
+  await expect(view.locator('#back')).toBeVisible()
+  await expect(view.locator('#quiet')).toBeVisible()
+  await expect(view.locator('#original')).toBeHidden()
+  await expect(view.locator('.stations')).toBeHidden()
+  await expectSceneFillsWindow(view.locator('#scene'))
+}
 
 test('the orchard and stage each contain their own three-dimensional character', async ({ request }) => {
   type Model = {
@@ -49,15 +76,25 @@ test('the homepage dialog opens both rooms and their original artworks without l
   const { dialog, close, frame } = await expectPaintedWorldDialog(page, '畫界迴廊')
   await expect(page).toHaveURL(homeUrl)
   await expect(frame.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
+  await expect(frame.locator('body')).toHaveAttribute('data-immersive', 'walk')
+  await expectSceneFillsWindow(frame.locator('#scene'))
   const historyLength = await page.evaluate(() => history.length)
 
   for (const [door, room, artwork] of [
     ['orchard', '柑橘樹下', '唯一真神'],
     ['stage', '紅色舞台', 'Mika Nakashima']
   ] as const) {
+    await openHallIndex(frame)
     await frame.locator(`[data-door="${door}"]`).click()
     await expect(frame.locator('body')).toHaveAttribute('data-world', door)
-    await expect(frame.locator('#room-title')).toHaveText(room)
+    await expectImmersiveRoom(frame, room)
+    await frame.locator('#quiet').click()
+    await expect(frame.locator('body')).toHaveAttribute('data-guide', 'open')
+    await expect(frame.locator('#room-title')).toBeVisible()
+    await expect(frame.locator('#original')).toBeVisible()
+    await expect(frame.locator('#next')).toBeVisible()
+    await expect(frame.locator('#previous')).toBeVisible()
+    await expectSceneFillsWindow(frame.locator('#scene'))
     const stations = frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')
     await expect(stations).toHaveCount(3)
     for (let i = 0; i < 3; i++) {
@@ -71,8 +108,13 @@ test('the homepage dialog opens both rooms and their original artworks without l
     await expect(original.getByRole('heading')).toHaveText(artwork)
     await expect.poll(() => original.getByRole('img', { name: artwork }).evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
     await original.getByRole('button', { name: '關閉' }).click()
+    await frame.locator('#quiet').click()
+    await expect(frame.locator('body')).not.toHaveAttribute('data-guide', 'open')
+    await expectSceneFillsWindow(frame.locator('#scene'))
     await frame.getByRole('button', { name: '迴廊總覽', exact: true }).click()
     await expect(frame.locator('#room-title')).toHaveText('畫界迴廊')
+    await expect(frame.locator('body')).toHaveAttribute('data-immersive', 'walk')
+    await expect(frame.locator('.room-index')).toBeHidden()
   }
   await close.click()
   await expect(dialog).toBeHidden()
@@ -104,8 +146,12 @@ test('the in-page painted world fills the viewport and fullscreen remains user c
   if (await enter.isVisible()) {
     await enter.click()
     await expect.poll(() => page.evaluate(() => document.fullscreenElement?.classList.contains('world-panel'))).toBe(true)
+    const hall = dialog.frameLocator('iframe')
+    await expect(hall.locator('#scene')).toHaveAttribute('data-walking', 'true', { timeout: 30_000 })
+    await hall.locator('canvas').focus()
     await page.keyboard.press('Escape')
     await expect.poll(() => page.evaluate(() => document.fullscreenElement)).toBeNull()
+    await expect(hall.locator('#guide')).toBeHidden()
     await expect(dialog).toBeVisible()
 
     await enter.click()
@@ -126,9 +172,11 @@ test('the embedded orchard scene fills its frame at desktop, narrow, and native 
   await waitForSiteHydration(page)
   await page.getByRole('link', { name: '逛 3D 迴廊', exact: true }).click()
   const { dialog, frame } = await expectPaintedWorldDialog(page, '畫界迴廊')
+  await openHallIndex(frame)
   await frame.locator('[data-door="orchard"]').click()
   await expect(frame.locator('body')).toHaveAttribute('data-world', 'orchard')
   await expect(frame.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
+  await expectImmersiveRoom(frame, '柑橘樹下')
 
   async function expectSceneFillsFrame() {
     await expect.poll(() => dialog.locator('iframe[title="畫界展間"]').evaluate(iframe => {
@@ -151,8 +199,7 @@ test('the embedded orchard scene fills its frame at desktop, narrow, and native 
         image.width - bounds.width, image.height - bounds.height
       ].map(Math.abs))
     })).toBeLessThanOrEqual(2)
-    await expect(frame.getByRole('heading', { name: '柑橘樹下', exact: true })).toBeVisible()
-    await expect(frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')).toHaveCount(3)
+    await expectSceneFillsWindow(frame.locator('#scene'))
   }
 
   for (const size of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
@@ -160,6 +207,11 @@ test('the embedded orchard scene fills its frame at desktop, narrow, and native 
     await expectSceneFillsFrame()
   }
 
+  await frame.locator('#quiet').click()
+  await expect(frame.locator('body')).toHaveAttribute('data-guide', 'open')
+  await expect(frame.getByRole('heading', { name: '柑橘樹下', exact: true })).toBeVisible()
+  await expect(frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')).toHaveCount(3)
+  await expectSceneFillsFrame()
   const stations = frame.getByRole('navigation', { name: '展線站點' }).getByRole('button')
   await stations.nth(1).click()
   await expect(stations.nth(1)).toHaveAttribute('aria-pressed', 'true')
@@ -183,6 +235,9 @@ test('modifier click on the legacy exhibition link opens the original standalone
   await orchard.click({ modifiers: ['ControlOrMeta'] })
   const standalone = await newTab
   await expect(standalone).toHaveURL(/\/young-portfolio\/painted-worlds\/index\.html\?from=light#orchard$/)
+  await expectImmersiveRoom(standalone, '柑橘樹下')
+  await expect(standalone.locator('#source-return')).toBeVisible()
+  await standalone.locator('#quiet').click()
   await expect(standalone.getByRole('heading', { level: 1, name: '柑橘樹下', exact: true })).toBeVisible()
   await standalone.getByRole('link', { name: '回到繪作站', exact: true }).click()
   await expect(standalone).toHaveURL(/\/young-portfolio\/exhibition\/light\/?#painting$/)
@@ -206,6 +261,8 @@ test('the legacy Mika bookmark opens the stage and its original artwork', async 
   await page.goto('painted-worlds/index.html#stage')
   await expect(page.locator('#scene')).toHaveAttribute('data-ready', 'true', { timeout: 25_000 })
   await expect(page).toHaveURL(/\/young-portfolio\/painted-worlds\/index\.html#stage$/)
+  await expectImmersiveRoom(page, '紅色舞台')
+  await page.locator('#quiet').click()
   await expect(page.getByRole('heading', { level: 1, name: '紅色舞台', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '看原畫' }).click()
   const original = page.getByRole('dialog')
@@ -237,6 +294,7 @@ for (const work of paintedWorks) {
     await entrance.click()
     const fromWall = await expectPaintedWorldDialog(page, work.heading)
     await expect.poll(() => fromWall.frame.locator('body').evaluate(() => location.hash)).toBe('#' + work.room)
+    await expectImmersiveRoom(fromWall.frame, work.heading)
     await expect(page).toHaveURL(galleryUrl)
     await fromWall.close.click()
     await expect(fromWall.dialog).toBeHidden()
@@ -256,6 +314,7 @@ for (const work of paintedWorks) {
     const viewerScroll = await page.evaluate(() => scrollY)
     await viewerEntrance.click()
     const fromViewer = await expectPaintedWorldDialog(page, work.heading)
+    await expectImmersiveRoom(fromViewer.frame, work.heading)
     await expect(page).toHaveURL(viewerUrl)
     await expect(page.locator('[role="dialog"][aria-label="圖片檢視器"]')).toHaveCount(1)
     expect(await originalViewer.evaluate(element => element.isConnected)).toBe(true)
@@ -274,12 +333,19 @@ for (const work of paintedWorks) {
 }
 
 test('the standalone gallery room remembers the original work across room changes and reload', async ({ page }) => {
+  test.setTimeout(90_000)
   await page.goto('painted-worlds/index.html?from=work#stage')
-  await expect(page.locator('#room-title')).toHaveText('紅色舞台')
+  await expectImmersiveRoom(page, '紅色舞台')
+  await expect(page.locator('#source-return')).toBeVisible()
   await page.getByRole('button', { name: '迴廊總覽', exact: true }).click()
+  await expect(page.locator('#scene')).toHaveAttribute('data-hanging-count', '37', { timeout: 30_000 })
+  await expect(page.locator('body')).toHaveAttribute('data-immersive', 'walk')
+  await openHallIndex(page)
   await page.locator('[data-door="orchard"]').click()
   await expect(page).toHaveURL(/#orchard$/)
   await page.reload()
+  await expectImmersiveRoom(page, '柑橘樹下')
+  await expect(page.locator('#source-return')).toBeVisible()
   await page.getByRole('link', { name: '回到《Mika Nakashima》', exact: true }).click()
   await expect.poll(() => new URL(page.url()).searchParams.get('image')).toBe(paintedWorks[1].id)
   await waitForSiteHydration(page)
@@ -303,8 +369,12 @@ test('painted worlds remain usable on a narrow viewport without WebGL', async ({
   await page.goto('painted-worlds/index.html')
   await expect(page.locator('#scene')).toHaveAttribute('data-ready', 'true')
   await expect(page.locator('body')).toHaveAttribute('data-mode', 'stills')
+  await openHallIndex(page)
   await page.locator('[data-door="orchard"]').click()
-  await expect(page.locator('#room-title')).toHaveText('柑橘樹下')
+  await expectImmersiveRoom(page, '柑橘樹下')
+  await page.locator('#quiet').click()
+  await expect(page.locator('body')).toHaveAttribute('data-guide', 'open')
+  await expect(page.locator('#room-title')).toBeVisible()
   const stations = page.getByRole('navigation', { name: '展線站點' }).getByRole('button')
   await expect(stations).toHaveCount(3)
   await stations.nth(2).click()
@@ -319,5 +389,6 @@ test('painted worlds remain usable on a narrow viewport without WebGL', async ({
   await page.getByRole('button', { name: '關閉' }).click()
   await page.getByRole('button', { name: '迴廊總覽', exact: true }).click()
   await expect(page.locator('#room-title')).toHaveText('畫界迴廊')
+  await expect(page.locator('.room-index')).toBeHidden()
   expect(models).toEqual([])
 })

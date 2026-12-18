@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="從 2024–2026 年的數位繪畫中挑一幅，走進它的立體畫界。">
+  <meta name="description" content="走進十角展廳，沿著展牆欣賞 37 幅繪畫，從 27 幅作品進入立體畫界。">
   <meta property="og:url" content="https://nctuyoung.github.io/young-portfolio/painted-worlds/index.html">
   <title>畫界迴廊｜Young Portfolio</title>
   <link rel="canonical" href="https://nctuyoung.github.io/young-portfolio/painted-worlds/index.html">
@@ -14,6 +14,7 @@
         if (window.parent.location.origin === location.origin) document.documentElement.dataset.embed = '1'
       } catch { /* Keep standalone navigation when framed by another origin. */ }
     }
+    document.documentElement.classList.add('js')
     const systemDark = matchMedia('(prefers-color-scheme: dark)')
     function syncTheme() {
       try {
@@ -30,83 +31,124 @@
   <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400..700&amp;family=Noto+Serif+JP:wght@300..500&amp;family=Outfit:wght@400..700&amp;display=swap">
   <link rel="stylesheet" href="./exhibit.css">
 </head>
-<body data-world="hall" data-mode="stills">
-<header class="museum-header">
-  <a class="signature" href="../" aria-label="NCTU Young — 首頁"><span><strong>NCTU</strong><small>Young</small></span></a>
-  <nav class="site-links" aria-label="網站導覽">
-    <a href="../gallery/digital">繪畫</a>
-    <a href="../gallery/photography#gallery-activities">攝影</a>
-    <a href="../article/">手記</a>
-  </nav>
-</header>
+<body data-world="hall" data-mode="stills" data-immersive="hall">
 <main>
-  <header class="room-header">
-    <div class="room-exit">
-      <a id="source-return" class="source-return" href="../" hidden></a>
-      <a id="gallery-link" href="../gallery/digital">繪畫館</a>
+  <div id="scene" class="scene" aria-busy="true" data-ready="false" data-walking="false">
+    <canvas tabindex="-1" aria-hidden="true"></canvas>
+    <picture class="still">
+      <source media="(max-width: 650px)">
+      <img alt="">
+    </picture>
+    <div id="arrival" role="status" aria-live="polite" aria-atomic="true">
+      <div class="arrival-label">
+        <strong id="arrival-title">畫界</strong>
+        <span id="arrival-stage">載入中</span>
+      </div>
+      <div class="arrival-track" aria-hidden="true"></div>
     </div>
-    <div class="room-heading">
+    <noscript>
+      <picture class="still">
+        <source media="(max-width: 650px)" srcset="./media/hall-mobile.webp">
+        <img src="./media/hall.webp" alt="畫界迴廊中央的《唯一真神》雕像">
+      </picture>
+      <h1 class="glass-action">畫界迴廊</h1>
+    </noscript>
+  </div>
+  <a id="source-return" class="glass-action" href="../" hidden></a>
+  <button id="back" class="glass-action" type="button" hidden>迴廊總覽</button>
+  <button id="walk-toggle" type="button" class="glass-action" aria-expanded="false" aria-controls="guide" hidden>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v5H3zM14 15h7v5h-7z"/>
+    </svg><span>作品索引</span>
+  </button>
+  <button id="resume-walk" class="glass-action" type="button" hidden>自由走動</button>
+  <div id="walk-hud" hidden>
+    <div class="walk-guide">
+      <svg id="locator" viewBox="-17 -17 34 34" role="img" aria-label="你在大廳的位置">
+        <path id="floor-plan" fill="#f4e1c219" stroke="#fff6df88" stroke-width=".25"/>
+        <circle cy="-.16" r="1.22" fill="#eac799"/>
+        <g fill="#eac799"><rect x="-5.11" y="3.60" width="3.66" height="2"/><rect x="1.45" y="3.60" width="3.66" height="2"/>
+          <rect x="-5.6" y="-3.1" width="1.1" height="2.6"/><rect x="4.5" y="-3.1" width="1.1" height="2.6"/></g>
+        <g id="visitor"><path d="M0 0 -3 -5.7 Q0 -7 3 -5.7Z" fill="#fff7da69"/><circle r=".85" fill="white" stroke="#693f20" stroke-width=".21"/></g>
+      </svg>
+      <span id="wall-name"></span>
+    </div>
+    <button id="walk-stick" tabindex="-1" aria-label="拖曳移動" title="拖曳移動"><i></i></button>
+    <span class="sight" aria-hidden="true"></span>
+    <button id="walk-enter" class="glass-action" hidden></button>
+    <p id="walk-help"><span>WASD 移動　Q / E 轉身　拖曳環看　點畫欣賞</span><span>搖桿移動　滑動環看　點畫欣賞</span></p>
+  </div>
+  <button id="quiet" type="button" class="glass-action" aria-controls="guide" aria-expanded="false" hidden>展開導覽</button>
+  <aside id="guide" aria-labelledby="room-title" hidden>
+    <header class="room-heading">
       <h1 id="room-title" tabindex="-1">畫界迴廊</h1>
       <button id="sculpture" type="button" hidden>近看雕像</button>
-    </div>
-  </header>
-  <div class="work-plaque" hidden>
-    <div>
-      <p id="work-title" class="work-title"></p>
-      <p id="catalog" class="work-meta"></p>
-    </div>
-    <button id="original" type="button">看原畫</button>
-  </div>
-  <div class="room-route" role="group" aria-label="畫界內導覽" hidden>
-    <button id="back" type="button">迴廊總覽</button>
-    <nav class="stations" aria-label="展線站點" hidden></nav>
-  </div>
-  <figure class="exhibition">
-    <div id="scene" class="scene" data-ready="false">
-      <canvas tabindex="-1" aria-hidden="true"></canvas>
-      <picture class="still">
-        <source media="(max-width: 650px)">
-        <img alt="">
-      </picture>
-      <noscript>
-        <picture class="still">
-          <source media="(max-width: 650px)" srcset="./media/hall-mobile.webp">
-          <img src="./media/hall.webp" alt="畫界迴廊中央的《唯一真神》雕像">
-        </picture>
-      </noscript>
-    </div>
-    <figcaption>
-      <div class="view-caption">
-        <p id="view-caption" hidden></p>
-        <p id="hint">作品載入中。</p>
+    </header>
+    <div class="work-plaque" hidden>
+      <div>
+        <p id="work-title" class="work-title"></p>
+        <p id="catalog" class="work-meta"></p>
       </div>
+      <div class="work-actions">
+        <button id="previous" type="button" aria-label="上一幅作品">‹</button>
+        <button id="original" type="button">看原畫</button>
+        <button id="next" type="button" aria-label="下一幅作品">›</button>
+      </div>
+    </div>
+    <div class="room-route" role="group" aria-label="畫界內導覽" hidden>
+      <nav class="stations" aria-label="展線站點" hidden></nav>
+    </div>
+    <div class="hall-options">
       <select id="hall-view" class="hall-view" aria-label="迴廊視角" hidden>
         <option value="overview">展廊全景</option>
-        <option value="west">2024　西翼</option>
-        <option value="rear">2026　中央</option>
-        <option value="east">2025　東翼</option>
+        <option value="archive-a">2018　原畫一</option>
+        <option value="2021">2021　西南</option>
+        <option value="2022">2022　西側</option>
+        <option value="2023">2023　西北</option>
+        <option value="2024">2024　東北</option>
+        <option value="2025">2025　東側</option>
+        <option value="2026">2026　東南</option>
+        <option value="archive-b">2018　原畫二</option>
       </select>
-      <div class="view-tools" role="group" aria-label="調整視角" hidden>
-        <button data-move="left" type="button">左轉</button>
-        <button data-move="right" type="button">右轉</button>
-        <button data-move="far" type="button">拉遠</button>
-        <button data-move="near" type="button">拉近</button>
-      </div>
-    </figcaption>
-  </figure>
-  <section class="room-index" aria-labelledby="work-index-title" hidden>
-    <header class="index-header">
-      <h2 id="work-index-title">作品索引</h2>
-      <div class="years" role="group" aria-label="作品年份"></div>
-    </header>
-    <nav class="doors" aria-label="畫中展間"></nav>
-  </section>
+      <button id="wall-preview" type="button" hidden>只看展牆</button>
+    </div>
+    <div id="visitor-services" hidden>
+      <button type="button" id="ticket-desk">售票處・領紀念票</button>
+      <button type="button" id="service-desk">服務台・展間導覽</button>
+    </div>
+    <section class="room-index" aria-labelledby="work-index-title" hidden>
+      <header class="index-header">
+        <h2 id="work-index-title">作品索引</h2>
+        <div class="years" role="group" aria-label="作品年份">
+          <button type="button" id="archive-toggle" aria-pressed="false">2018</button>
+        </div>
+      </header>
+      <nav class="doors" aria-label="畫中展間"></nav>
+    </section>
+    <div class="view-caption">
+      <p id="view-caption" hidden></p>
+      <p id="hint">作品載入中。</p>
+    </div>
+    <div class="view-tools" role="group" aria-label="調整視角" hidden>
+      <button data-move="left" type="button">左轉</button>
+      <button data-move="right" type="button">右轉</button>
+      <button data-move="far" type="button">拉遠</button>
+      <button data-move="near" type="button">拉近</button>
+    </div>
+    <a id="gallery-link" href="../gallery/digital">繪畫館</a>
+  </aside>
   <p id="status" class="sr" role="status"></p>
-  <noscript><p>開啟 JavaScript 即可進入畫中展間。</p></noscript>
+  <noscript><p class="notice">開啟 JavaScript 即可進入畫中展間。</p></noscript>
 </main>
 <dialog aria-labelledby="original-title">
   <header><h2 id="original-title"></h2><button id="close" type="button" autofocus>關閉</button></header>
   <img alt=""><p id="original-date"></p>
+  <a id="save-ticket" download="畫界迴廊－入館紀念票.png" hidden>儲存紀念票 ↓</a>
+  <div id="directions" hidden>
+    <p>從一幅作品開始，進入展間後可用左右箭頭繼續參觀。</p>
+    <nav aria-label="推薦展間"></nav>
+    <button id="show-plan" type="button">查看全館作品索引</button>
+  </div>
 </dialog>
 <script type="module" src="./main.js"></script>
 </body>

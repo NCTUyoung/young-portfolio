@@ -21,7 +21,7 @@ const accents = {
 }
 
 export function contourLight(id, material) {
-  const setup = accents[id]
+  const setup = accents[id] ?? (/^202[123]-/.test(id) && [/202[123]-.*porcelain/i, 0xffe4cd, .24, [-.72, .62, -.8]])
   if (!setup || !material.isMeshStandardMaterial || !setup[0].test(material.name)) return
   const [, color, strength, direction] = setup
   material.onBeforeCompile = shader => {
