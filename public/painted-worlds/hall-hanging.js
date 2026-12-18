@@ -91,6 +91,36 @@ function yearLabels(group, three) {
   }))
 }
 
+function mergeStaticParts(parts, three) {
+  const { BufferAttribute, BufferGeometry } = three
+  const vertexCount = parts.reduce((sum, part) => sum + part.getAttribute('position').count, 0)
+  const indexCount = parts.reduce((sum, part) => sum + part.getIndex().count, 0)
+  const positions = new Float32Array(vertexCount * 3)
+  const normals = new Float32Array(vertexCount * 3)
+  const uvs = new Float32Array(vertexCount * 2)
+  const indices = new Uint16Array(indexCount)
+  let vertexOffset = 0
+  let indexOffset = 0
+  for (const part of parts) {
+    const count = part.getAttribute('position').count
+    positions.set(part.getAttribute('position').array, vertexOffset * 3)
+    normals.set(part.getAttribute('normal').array, vertexOffset * 3)
+    uvs.set(part.getAttribute('uv').array, vertexOffset * 2)
+    const sourceIndices = part.getIndex().array
+    for (let i = 0; i < sourceIndices.length; i++) indices[indexOffset + i] = sourceIndices[i] + vertexOffset
+    vertexOffset += count
+    indexOffset += sourceIndices.length
+    part.dispose()
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new BufferAttribute(positions, 3))
+  geometry.setAttribute('normal', new BufferAttribute(normals, 3))
+  geometry.setAttribute('uv', new BufferAttribute(uvs, 2))
+  geometry.setIndex(new BufferAttribute(indices, 1))
+  geometry.computeBoundingSphere()
+  return geometry
+}
+
 export function createHallArt(entries, beforeShadow, three) {
   const { BoxGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry } = three
   const hanging = new Group()
@@ -98,8 +128,13 @@ export function createHallArt(entries, beforeShadow, three) {
   const block = new BoxGeometry()
   const wood = new MeshStandardMaterial({ color: 0x432d23, roughness: .71 })
   const board = new MeshBasicMaterial({ color: 0xf3efdf, toneMapped: false })
+  const layout = layoutHallArt(entries)
+  const mountParts = []
+  const railParts = []
+  const mount = new Mesh(face, board)
+  const beam = new Mesh(block, wood)
 
-  for (const item of layoutHallArt(entries)) {
+  for (const item of layout) {
     const { work, texture, width, height, position, yaw } = item
     const painting = new Group()
     painting.userData.paintingId = work.id
@@ -108,9 +143,12 @@ export function createHallArt(entries, beforeShadow, three) {
     const mountWidth = width + 2 * matWidth
     const mountHeight = height + 2 * matWidth
 
-    const mount = new Mesh(face, board)
     mount.position.z = .039
     mount.scale.set(mountWidth, mountHeight, 1)
+    painting.add(mount)
+    painting.updateMatrixWorld(true)
+    mountParts.push(face.clone().applyMatrix4(mount.matrixWorld))
+    painting.remove(mount)
     const image = new Mesh(face, new MeshBasicMaterial({
       map: texture, toneMapped: false, transparent: work.year === 2018,
       depthWrite: work.year !== 2018
@@ -118,16 +156,28 @@ export function createHallArt(entries, beforeShadow, three) {
     image.position.z = .044
     image.scale.set(width, height, 1)
     image.name = work.id
-    painting.add(mount, image)
+    painting.add(image)
+
+    // A non-rendered proxy keeps the full frame clickable after its rails are batched.
+    const pick = new Mesh(face, board)
+    pick.position.z = .08
+    pick.scale.set(mountWidth + 2 * railWidth, mountHeight + 2 * railWidth, 1)
+    pick.updateMatrix()
+    painting.raycast = (raycaster, hits) => {
+      painting.updateWorldMatrix(true, false)
+      pick.matrixWorld.multiplyMatrices(painting.matrixWorld, pick.matrix)
+      const start = hits.length
+      pick.raycast(raycaster, hits)
+      for (let i = start; i < hits.length; i++) hits[i].object = painting
+    }
 
     function rail(x, y, w, h) {
-      const beam = new Mesh(block, wood)
       beam.position.set(x, y, .045)
       beam.scale.set(w, h, .064)
-      beam.castShadow = true
-      beam.receiveShadow = true
-      beam.onBeforeShadow = beforeShadow
       painting.add(beam)
+      painting.updateMatrixWorld(true)
+      railParts.push(block.clone().applyMatrix4(beam.matrixWorld))
+      painting.remove(beam)
     }
     const side = (mountWidth + railWidth) / 2
     const top = (mountHeight + railWidth) / 2
@@ -137,6 +187,14 @@ export function createHallArt(entries, beforeShadow, three) {
     rail(0, -top, mountWidth + 2 * railWidth, railWidth)
     hanging.add(painting)
   }
+  const mounts = new Mesh(mergeStaticParts(mountParts, three), board)
+  const rails = new Mesh(mergeStaticParts(railParts, three), wood)
+  rails.castShadow = true
+  rails.receiveShadow = true
+  rails.onBeforeShadow = beforeShadow
+  // The pictures keep their own pick targets. The two shared meshes only draw the frames.
+  mounts.raycast = rails.raycast = () => {}
+  hanging.add(mounts, rails)
   hanging.userData.ready = yearLabels(hanging, three)
   return hanging
 }

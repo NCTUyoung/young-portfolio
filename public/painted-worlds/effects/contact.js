@@ -13,7 +13,7 @@ const fragmentShader = `
   varying vec2 coord;
   uniform sampler2D depths;
   uniform vec2 pixel, lens;
-  uniform float nearClip, farClip, radius, strength;
+  uniform float nearClip, farClip, radius, strength, moving;
 
   vec3 surface(vec2 uv) {
     float d = texture2D(depths, uv).r;
@@ -31,8 +31,10 @@ const fragmentShader = `
     float extent = min(30., radius / max(.001, -2. * p.z * pixel.y * lens.y));
     vec2 dir = vec2(.9659, .2588);
     float shadow = 0.;
+    float sampleCount = moving > .5 ? 8. : 16.;
     for (int i=0; i<16; i++) {
-      float t = (float(i)+.5) / 16.;
+      if (moving > .5 && i >= 8) break;
+      float t = (float(i)+.5) / sampleCount;
       vec2 offset = floor(dir * (1.5 + extent * t*t) + .5);
       vec3 v = surface(coord + pixel * offset) - p;
       float dist = max(length(v), .0001);
@@ -40,7 +42,7 @@ const fragmentShader = `
       shadow += horizon * max(0., 1. - dist*dist/(radius*radius));
       dir = mat2(-.73737,.67549,-.67549,-.73737) * dir;
     }
-    float ao = min(.46, shadow * (strength / 16.));
+    float ao = min(.46, shadow * (strength / sampleCount));
     gl_FragColor = vec4(vec3(ao), 1.);
   }
 `
@@ -49,7 +51,7 @@ const compositeShader = `
   varying vec2 coord;
   uniform sampler2D artwork, depths, occlusion;
   uniform vec2 halfPixel;
-  uniform float nearClip, farClip;
+  uniform float nearClip, farClip, moving;
   float linearDepth(vec2 uv) {
     float d = texture2D(depths, uv).r;
     return nearClip * farClip / (farClip - d * (farClip - nearClip));
@@ -58,8 +60,11 @@ const compositeShader = `
     vec3 color = texture2D(artwork, coord).rgb;
     float center = linearDepth(coord);
     float sum = 0., weight = 0.;
+    // Keep the original wide reconstruction at rest. During interaction the
+    // depth-weighted 3x3 kernel avoids the cost of 25 full-resolution taps.
     for (int y = -2; y <= 2; y++) {
       for (int x = -2; x <= 2; x++) {
+        if (moving > .5 && (abs(x) > 1 || abs(y) > 1)) continue;
         vec2 sampleUV = coord + vec2(float(x), float(y)) * halfPixel;
         float z = linearDepth(sampleUV);
         float spatial = exp(-.46 * float(x*x + y*y));
@@ -87,7 +92,8 @@ export function ambientContact(renderer) {
   const uniforms = {
     depths: { value: target.depthTexture },
     pixel: { value: new T.Vector2() }, lens: { value: new T.Vector2() },
-    nearClip: { value: 0 }, farClip: { value: 0 }, radius: { value: 0 }, strength: { value: 0 }
+    nearClip: { value: 0 }, farClip: { value: 0 }, radius: { value: 0 }, strength: { value: 0 },
+    moving: { value: 0 }
   }
   const film = new T.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthWrite: false, depthTest: false })
   const screen = new T.Mesh(new T.PlaneGeometry(2, 2), film)
@@ -95,19 +101,20 @@ export function ambientContact(renderer) {
   const compositeUniforms = {
     artwork: { value: target.texture }, depths: { value: target.depthTexture },
     occlusion: { value: aoTarget.texture }, halfPixel: { value: new T.Vector2() },
-    nearClip: uniforms.nearClip, farClip: uniforms.farClip
+    nearClip: uniforms.nearClip, farClip: uniforms.farClip, moving: uniforms.moving
   }
   const composite = new T.ShaderMaterial({ uniforms: compositeUniforms,
     vertexShader, fragmentShader: compositeShader, depthWrite: false, depthTest: false })
   const output = new T.Mesh(new T.PlaneGeometry(2, 2), composite)
   output.frustumCulled = false
   return {
-    render(scene, camera, id) {
+    render(scene, camera, id, moving = false) {
       renderer.getDrawingBufferSize(viewport)
       const { x, y } = viewport
       if (!x || !y || x*y > 4800000) return renderer.render(scene, camera)
-      const halfX = Math.max(1, Math.ceil(x / 2))
-      const halfY = Math.max(1, Math.ceil(y / 2))
+      const divisor = moving ? 3 : 2
+      const halfX = Math.max(1, Math.ceil(x / divisor))
+      const halfY = Math.max(1, Math.ceil(y / divisor))
       if (target.width !== x || target.height !== y) target.setSize(x, y)
       if (aoTarget.width !== halfX || aoTarget.height !== halfY) aoTarget.setSize(halfX, halfY)
       uniforms.pixel.value.set(1/halfX, 1/halfY)
@@ -118,6 +125,7 @@ export function ambientContact(renderer) {
       uniforms.farClip.value = camera.far
       uniforms.radius.value = id === 'hall' ? .52 : id === 'orchard' ? .085 : .21
       uniforms.strength.value = id === 'hall' ? 1.15 : 1.45
+      uniforms.moving.value = moving ? 1 : 0
       renderer.setRenderTarget(target)
       renderer.render(scene, camera)
       renderer.setRenderTarget(aoTarget)

@@ -15,6 +15,21 @@
       } catch { /* Keep standalone navigation when framed by another origin. */ }
     }
     document.documentElement.classList.add('js')
+    // Start the two catalogs and the renderer graph together. The local
+    // file edition supplies both catalogs and its own bundled renderer.
+    if (location.protocol !== 'file:') {
+      for (const name of ['exhibition.json', 'work-registry.json', 'main.js', 'renderer.js',
+        'vendor/three-gallery.js', 'effects/entrance.js', 'effects/scenery.js']) {
+        const link = document.createElement('link')
+        link.href = './' + name
+        link.rel = name.endsWith('.json') ? 'preload' : 'modulepreload'
+        if (link.rel === 'preload') {
+          link.as = 'fetch'
+          link.crossOrigin = 'anonymous'
+        }
+        document.head.append(link)
+      }
+    }
     const systemDark = matchMedia('(prefers-color-scheme: dark)')
     function syncTheme() {
       try {

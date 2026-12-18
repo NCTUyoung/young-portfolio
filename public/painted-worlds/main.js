@@ -244,16 +244,22 @@ async function mount() {
     onMarker({ x, y, z }) {
       const visible = exploring && Math.abs(z) < 1 && Math.abs(x) < 1 - 50 / innerWidth &&
         y < 1 - 152 / innerHeight && y > -1 + 258 / innerHeight
-      marker.hidden = !visible
+      if (marker.hidden === visible) marker.hidden = !visible
       if (!visible) return
-      marker.style.left = (x + 1) * 50 + '%'
-      marker.style.top = (1 - y) * 50 + '%'
+      const left = ((x + 1) * 50).toFixed(3) + '%'
+      const top = ((1 - y) * 50).toFixed(3) + '%'
+      if (marker.style.left !== left) marker.style.left = left
+      if (marker.style.top !== top) marker.style.top = top
     },
     onPose({ x, z, yaw, pitch }) {
-      shell.dataset.walkX = x.toFixed(3)
-      shell.dataset.walkZ = z.toFixed(3)
-      shell.dataset.walkYaw = yaw.toFixed(4)
-      shell.dataset.walkPitch = pitch.toFixed(4)
+      const dx = x.toFixed(3), dz = z.toFixed(3)
+      const angle = yaw.toFixed(4), tilt = pitch.toFixed(4)
+      const state = shell.dataset
+      if (state.walkPitch !== tilt) state.walkPitch = tilt
+      if (state.walkX === dx && state.walkZ === dz && state.walkYaw === angle) return
+      if (state.walkX !== dx) state.walkX = dx
+      if (state.walkZ !== dz) state.walkZ = dz
+      if (state.walkYaw !== angle) state.walkYaw = angle
       if (exploring) return
       visitor.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (-yaw * 180 / Math.PI) + ')')
       // Find the wall at the end of the viewing ray, including off-centre positions.
@@ -510,7 +516,7 @@ async function mount() {
     if (run !== revision) return
     if (engine) {
       try {
-        const shown = await engine.show(room, view())
+        const shown = await engine.show(room, view(), paintings)
         if (run !== revision) return
         if (shown) {
           const hall = room === 'hall'

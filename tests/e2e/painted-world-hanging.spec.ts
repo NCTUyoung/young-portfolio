@@ -136,7 +136,22 @@ test('year controls focus their walls without changing the 37 mounted works', as
     if (request.url().endsWith('.glb')) models.push(request.url().split('/').at(-1)!)
     if (request.url().includes('/_thumbs/')) artworks.add(request.url())
   })
-  await page.goto(documentPath)
+  // A slow hall download must not serialize the 37 print requests behind it.
+  let release!: () => void
+  const gate = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/painted-worlds/media/hall.glb', async route => {
+    await gate
+    await route.continue()
+  })
+  const firstPrint = page.waitForRequest(request =>
+    request.resourceType() === 'fetch' && request.url().includes('/_thumbs/'))
+  try {
+    await page.goto(documentPath, { waitUntil: 'domcontentloaded' })
+    await firstPrint
+    await expect(page.locator('#scene')).toHaveAttribute('data-ready', 'false')
+  } finally {
+    release()
+  }
   await waitForHall(page)
   await expect(page.locator('body')).toHaveAttribute('data-immersive', 'walk')
   await expect(page.locator('#scene')).toHaveAttribute('data-walking', 'true')

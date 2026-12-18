@@ -123,13 +123,16 @@ export function tidalWater({ id, room, primary, fx }, software) {
   material.addEventListener('dispose',()=>target.dispose())
   const direction = new T.Vector3()
   const last = new T.PerspectiveCamera()
-  let ready = false
+  let reflectedAt = -Infinity
   return {
     animated:true,
-    reflect(renderer,scene,camera) {
-      // Only a camera change needs a new reflection. The moving normals
-      // resample it independently of the source scene on each frame.
-      if (ready && last.matrixWorld.equals(camera.matrixWorld) && last.projectionMatrix.equals(camera.projectionMatrix)) return
+    reflect(renderer, scene, camera, time, immediate) {
+      // Waves animate every frame. Reproject the previous mirror between
+      // captures, keeping its matrix paired with the actual reflected image.
+      if (reflectedAt !== -Infinity) {
+        if (last.matrixWorld.equals(camera.matrixWorld) && last.projectionMatrix.equals(camera.projectionMatrix)) return
+        if (!immediate && time - reflectedAt < 32) return
+      }
       last.copy(camera)
       mirror.copy(camera)
       mirror.position.y = 2*level-camera.position.y
@@ -144,7 +147,7 @@ export function tidalWater({ id, room, primary, fx }, software) {
       try {
         renderer.setRenderTarget(target)
         renderer.render(scene,mirror)
-        ready=true
+        reflectedAt = time
       } finally {
         renderer.setRenderTarget(previous)
         water.visible=true

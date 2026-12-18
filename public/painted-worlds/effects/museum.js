@@ -189,6 +189,21 @@ export function finishMuseum({ id, room, artwork }, software = false) {
     ]) {
       const model = room.getObjectByName(name)
       if (!model) continue
+      // These thin counter windows need surface reflections and a hint of tint.
+      // Volume transmission would draw every gallery mesh a second time.
+      model.traverse(node => {
+        if (!node.isMesh) return
+        for (const glass of [node.material].flat()) {
+          if (!glass.transmission) continue
+          glass.transmission = 0
+          if (glass.transparent) {
+            glass.depthWrite = false
+            glass.opacity = glass.name === 'glass_smoked' ? .38 : glass.name.includes('lamp') ? .52 : .09
+          } else {
+            glass.emissive.copy(glass.color).multiplyScalar(.12)
+          }
+        }
+      })
       lettering(model,x,title,label)
       if (name === 'concierge') floorPlan(model)
       else screen(model)

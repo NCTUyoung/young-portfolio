@@ -172,6 +172,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   let savedHall
   let pending = null
   let pendingHangings = null
+  let stagedImages = null
   let hallHangings = null
   let visitorHands = null
   let visitorFacing = 0
@@ -180,6 +181,15 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   let lightTimer = 0
   let frame = 0
   let submitted = null
+  let hoverFrame = 0
+  let hoverPoint
+  let refineTimer = 0
+  let movingUntil = 0
+  const lastView = camera.matrixWorld.clone()
+  let hasView = false
+  const checkedPosition = new T.Vector3()
+  const checkedTarget = new T.Vector3()
+  let checkedDistance = 0, clearance = null
   let room = null
   let world = ''
   let closeupLighting = false
@@ -319,21 +329,24 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     sightline.subVectors(camera.position, orbit.target)
     const distance = sightline.length()
     if (distance > 0) sightline.divideScalar(distance)
-    if (!walker.active && distance > orbit.minDistance) {
-      obstructionRay.set(orbit.target, sightline)
-      obstructionRay.near = .12
-      obstructionRay.far = distance + .12
-      let obstruction = obstructionRay.intersectObjects(blockers, false)[0]
-      // Retain near-foliage parallax until a leaf reaches the viewing lens.
-      if (foliage.length) {
-        obstructionRay.near = Math.max(.35, distance - .82)
-        const leaf = obstructionRay.intersectObjects(foliage, false)[0]
-        if (leaf && (!obstruction || leaf.distance < obstruction.distance)) obstruction = leaf
+    if (!walker.active && distance > orbit.minDistance && (blockers.length || foliage.length)) {
+      if (checkedDistance !== distance || !checkedPosition.equals(camera.position) || !checkedTarget.equals(orbit.target)) {
+        checkedPosition.copy(camera.position)
+        checkedTarget.copy(orbit.target)
+        checkedDistance = distance
+        obstructionRay.set(orbit.target, sightline)
+        obstructionRay.near = .12
+        obstructionRay.far = distance + .12
+        let obstruction = obstructionRay.intersectObjects(blockers, false)[0]
+        // Retain near-foliage parallax until a leaf reaches the viewing lens.
+        if (foliage.length) {
+          obstructionRay.near = Math.max(.35, distance - .82)
+          const leaf = obstructionRay.intersectObjects(foliage, false)[0]
+          if (leaf && (!obstruction || leaf.distance < obstruction.distance)) obstruction = leaf
+        }
+        clearance = obstruction ? Math.max(.18, Math.min(distance, obstruction.distance - .14)) : null
       }
-      if (obstruction) {
-        const clearance = Math.max(.18, Math.min(distance, obstruction.distance - .14))
-        displayCamera.position.copy(orbit.target).addScaledVector(sightline, clearance)
-      }
+      if (clearance !== null) displayCamera.position.copy(orbit.target).addScaledVector(sightline, clearance)
     }
     if (!walker.active && world === '2023-51' && displayCamera.position.y < 1.42) {
       // The station portrait is viewed over a waist-high parapet.
@@ -434,9 +447,17 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       hemi.intensity = d.sky * (1 - .35 * d.amount)
     }
     if (effects?.detail?.update?.(displayCamera, time, reduced.matches, discovery?.amount ?? 0)) renderer.shadowMap.needsUpdate = true
-    effects?.tide?.reflect?.(renderer, scene, displayCamera)
-    if (contact) contact.render(scene, displayCamera, world)
-    else renderer.render(scene, displayCamera)
+    effects?.tide?.reflect?.(renderer, scene, displayCamera, time, reduced.matches || !!snapshot)
+    if (contact) {
+      if (hasView && !lastView.equals(displayCamera.matrixWorld)) {
+        movingUntil = time + 85
+        clearTimeout(refineTimer)
+        refineTimer = setTimeout(draw, 120)
+      }
+      lastView.copy(displayCamera.matrixWorld)
+      hasView = true
+      contact.render(scene, displayCamera, world, !snapshot && time < movingUntil)
+    } else renderer.render(scene, displayCamera)
     // Read the freshly rendered buffer before the browser releases it.
     if (snapshot) {
       const capture = snapshot
@@ -547,7 +568,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
   async function loadTexture(url, signal, kind) {
     if (!url) return null
     try {
-      const response = await fetch(url, { signal })
+      const response = await fetch(url, { signal, priority: kind === 'art' ? 'low' : 'auto' })
       if (!response.ok) return null
       const blob = await response.blob()
       signal.throwIfAborted()
@@ -569,6 +590,15 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     }
   }
 
+  // Fetch all prints alongside the room, without requesting anything for a
+  // direct room link or a restored hall. The same task owns cancellation.
+  function loadPrints(works, signal) {
+    // Keep 2018 vector edges crisp with the 800 px originals on the archive walls.
+    return Promise.all(works.map(({ art, year }) => loadTexture(
+      year === 2018 ? (art.wall ?? art.src.replace('/1600w/', '/800w/')) : art.thumb, signal, 'art'
+    )))
+  }
+
   async function hangPaintings(works) {
     if (world !== 'hall') return
     if (hallHangings?.userData.count === works.length) return works.length
@@ -576,11 +606,8 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     const task = new AbortController()
     pendingHangings = task
     delete canvas.dataset.hit
-    // 2018 originals have fine vector edges that break up on the 400 px catalog thumbnails.
-    // The 800 px variant keeps the five framed works on each wall crisp at low GPU cost.
-    const images = await Promise.all(works.map(({ art, year }) => loadTexture(
-      year === 2018 ? (art.wall ?? art.src.replace('/1600w/', '/800w/')) : art.thumb, task.signal, 'art'
-    )))
+    const images = stagedImages ?? await loadPrints(works, task.signal)
+    stagedImages = null
     if (task.signal.aborted) {
       disposeAssets([], images)
       return
@@ -636,10 +663,18 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     pending = null
     pendingHangings?.abort()
     pendingHangings = null
+    if (stagedImages) disposeAssets([], stagedImages)
+    stagedImages = null
     hallHangings = null
     delete canvas.dataset.hit
     travel = null
     cancelAnimationFrame(frame)
+    clearTimeout(refineTimer)
+    cancelAnimationFrame(hoverFrame)
+    hoverFrame = 0
+    hoverPoint = null
+    checkedDistance = movingUntil = 0
+    hasView = false
     frame = 0
     if (submitted) gl.deleteSync(submitted)
     submitted = null
@@ -728,7 +763,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     }
     draw()
   }
-  async function show(id, view) {
+  async function show(id, view, paintings) {
     clear(true)
     if (lost || disposed) return false
     const task = new AbortController()
@@ -750,20 +785,23 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
         console.warn('Room scenery unavailable', id, error)
       })]),
       ...furniture.map(([name, path]) => model(name, signal, path)),
-      ...surfaces.map(name => loadTexture(data.scenography[name], signal, 'surface'))
+      ...surfaces.map(name => loadTexture(data.scenography[name], signal, 'surface')),
+      hall && paintings ? loadPrints(paintings, signal) : null
     ])
+    const prints = loaded.at(-1)?.value
     const [primary, statue, environment, sunflecks, sky, lighting] = restored
       ? [restored.room.children[0], restored.room.userData.sculpture, restored.environment]
       : loaded.map(result => result.value)
     const additions = loaded.slice(6, 6 + furniture.length).map(result => result.value)
     const artwork = Object.fromEntries(surfaces.map((name, i) => [name, loaded[6 + furniture.length + i]?.value]))
     if (signal.aborted || !primary || (hall && !statue)) {
-      disposeAssets([primary, statue, ...additions], [environment, sunflecks, sky, ...Object.values(artwork)])
+      disposeAssets([primary, statue, ...additions], [environment, sunflecks, sky, ...Object.values(artwork), ...(prints ?? [])])
       if (signal.aborted) return false
       pending = null
       throw loaded.find(result => result.status === 'rejected').reason
     }
     pending = null
+    stagedImages = prints
     preparing = true
     if (restored) {
       room = restored.room
@@ -989,10 +1027,20 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       if (node.userData.paintingId) return node.userData.paintingId
     }
   }
-  canvas.addEventListener('pointermove', event => {
-    if (event.pointerType !== 'mouse' || event.buttons) return
-    if (paintingAt(event)) canvas.dataset.hit = 'painting'
+  function updateHover() {
+    hoverFrame = 0
+    if (hoverPoint && paintingAt(hoverPoint)) canvas.dataset.hit = 'painting'
     else delete canvas.dataset.hit
+    hoverPoint = null
+  }
+  canvas.addEventListener('pointermove', event => {
+    if (world !== 'hall' || event.pointerType !== 'mouse' || event.buttons) return
+    hoverPoint = event
+    if (!hoverFrame) hoverFrame = requestAnimationFrame(updateHover)
+  })
+  canvas.addEventListener('pointerleave', () => {
+    hoverPoint = null
+    delete canvas.dataset.hit
   })
   let pendingPainting
   canvas.addEventListener('pointerdown', event => {
