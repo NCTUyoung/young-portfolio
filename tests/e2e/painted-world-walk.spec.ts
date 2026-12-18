@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { getHallWallView } from '../../public/painted-worlds/hall-hanging.js'
 
 const documentPath = 'painted-worlds/index.html'
 
@@ -93,17 +94,25 @@ test('entering a painting from the walk reticle returns to the same pose', async
   await page.waitForTimeout(250)
   await page.keyboard.up('w')
 
-  // Turn toward the 2021 wall until a room painting is under the center reticle.
-  let roomPainting = false
-  for (let i = 0; i < 22; i++) {
-    await page.keyboard.down('q')
-    await page.waitForTimeout(90)
+  // A short key press may fall entirely between two software-rendered frames.
+  // Turn with Q, then aim at the central painting with a real pointer drag.
+  await page.keyboard.down('q')
+  try {
+    await expect.poll(async () => (await walkState(page)).yaw, { timeout: 12_000 }).toBeGreaterThan(.1)
+  } finally {
     await page.keyboard.up('q')
-    roomPainting = await page.locator('#walk-enter').isVisible() &&
-      (await page.locator('#walk-enter').textContent())?.startsWith('進入') === true
-    if (roomPainting) break
   }
-  expect(roomPainting).toBe(true)
+  const pose = await walkState(page)
+  const rect = (await page.locator('canvas').boundingBox())!
+  const [x, , z] = getHallWallView('2021', rect.width / rect.height).target
+  const yaw = Math.atan2(pose.x - x, pose.z - z)
+  const px = rect.x + rect.width * .75, py = rect.y + rect.height / 2
+  await page.mouse.move(px, py)
+  await page.mouse.down()
+  await page.mouse.move(px - (yaw - pose.yaw) / .0032, py)
+  await page.mouse.up()
+  await expect(page.locator('#walk-enter')).toBeVisible()
+  await expect(page.locator('#walk-enter')).toHaveText(/^進入《.+》$/)
   const before = await walkState(page)
   await page.locator('#walk-enter').click()
   await expect(page.locator('body')).not.toHaveAttribute('data-world', 'hall')

@@ -41,11 +41,12 @@ function weight(test) {
     return title.startsWith('2024') ? 144 : title.startsWith('2025') ? 84 : 90
   }
   if (file === 'painted-world-hanging.spec.ts') {
-    if (title.startsWith('initial overview frames')) return 60
-    if (title.startsWith('changing year focuses')) return 28
-    if (title.includes('320px shows the scene')) return 34
-    if (title.includes('390px shows the scene')) return 29
+    if (title.startsWith('each painting is framed')) return 135
+    if (title.includes('shows the scene and reaches')) return 105
+    if (title.startsWith('year controls focus')) return 32
   }
+  if (file === 'painted-world-walk.spec.ts' || file === 'painted-world-services.spec.ts') return 30
+  if (file === 'orchard-motion.spec.ts') return 45
   if (file === 'painted-worlds.spec.ts') {
     if (title.startsWith('the homepage dialog opens')) return 55
     if (title.startsWith('the embedded orchard scene fills')) return 30
@@ -75,7 +76,9 @@ try {
     }
     console.log(`Browser group ${verifyArg === '--verify' ? index + 1 : shard}/${total}: ${expected.length} tests, estimated ${group.weight}s`)
     if (verifyArg !== '--verify') {
-      const run = spawnSync(process.execPath, [cli, 'test', '--test-list', path], { stdio: 'inherit' })
+      // The six shards already run in parallel. Give each software-rendered
+      // WebGL scene the runner's CPU instead of compiling three halls at once.
+      const run = spawnSync(process.execPath, [cli, 'test', '--test-list', path, '--workers=1'], { stdio: 'inherit' })
       if (run.error) throw run.error
       process.exitCode = run.status ?? 1
     }
