@@ -157,10 +157,11 @@ defineExpose({ open })
   display: flex;
   gap: 2px;
   padding: 0 3px;
-  color: #fffaf1;
-  border: 1px solid #fff4dc70;
-  border-radius: 4px;
-  background: rgb(35 29 23 / 82%);
+  color: #fff9eb;
+  border: 1px solid rgb(232 203 145 / 78%);
+  border-radius: 1px;
+  background: linear-gradient(135deg, rgb(13 48 42 / 94%), rgb(17 38 34 / 89%));
+  box-shadow: 0 4px 15px rgb(17 20 15 / 16%);
   backdrop-filter: blur(12px);
 }
 
@@ -171,7 +172,8 @@ defineExpose({ open })
   font-size: clamp(12px, 2.5vw, 14px);
 }
 
-.world-toolbar button:hover { text-decoration: underline; text-underline-offset: .24em; }
+.world-toolbar button + button { border-left: 1px solid rgb(232 203 145 / 32%); }
+.world-toolbar button:hover { color: #edcc95; }
 .world-toolbar button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
 iframe {

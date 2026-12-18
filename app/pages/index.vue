@@ -3,7 +3,7 @@
     <MuseumEntrance :cover="cover" />
 
     <section id="about" class="home-about" aria-labelledby="home-about-heading">
-      <h2 id="home-about-heading" class="home-section-title">關於作者<span lang="ja">作者について</span></h2>
+      <h2 id="home-about-heading" class="home-section-title"><small class="home-section-index">01 THE ARTIST</small>關於作者<span lang="ja">作者について</span></h2>
       <div class="home-about__portrait">
         <img :src="avatarPath" alt="Young 的插畫肖像" loading="lazy" decoding="async">
       </div>
@@ -21,7 +21,7 @@
 
     <section id="journey" class="home-journey" aria-labelledby="home-journey-heading">
       <span id="dialogue" class="home-journey__anchor" aria-hidden="true" />
-      <h2 id="home-journey-heading" class="home-section-title home-journey__heading">創作沿革<span lang="ja">歩み</span></h2>
+      <h2 id="home-journey-heading" class="home-section-title home-journey__heading"><small class="home-section-index">02 THE JOURNEY</small>創作沿革<span lang="ja">歩み</span></h2>
       <details class="home-journey__details" data-testid="home-journey-details">
         <summary>
           <span>完整創作沿革</span>
@@ -130,6 +130,7 @@ useHead({
 .home { color: var(--museum-ink, var(--fg-1)); }
 .home-section-title { margin: 0; font-family: var(--font-jp, 'Noto Serif JP', serif); font-size: clamp(1.5rem, 2.5vw, 2rem); font-weight: 400; line-height: 1.4; letter-spacing: .08em; }
 .home-section-title > span { display: block; margin-top: .5rem; color: var(--museum-muted, var(--fg-3)); font-size: .875rem; letter-spacing: .12em; }
+.home-section-index { display: block; margin-bottom: 1.1rem; color: var(--museum-mark); font-family: var(--font-sans,'Outfit',sans-serif); font-size: .67rem; font-weight: 600; letter-spacing: .2em; }
 .home-about, .home-journey { width: min(calc(100% - 3rem), 1024px); margin-inline: auto; scroll-margin-top: 6rem; }
 .home-about {
   display: grid;
@@ -142,9 +143,12 @@ useHead({
 }
 .home-about .home-section-title { grid-area: heading; }
 .home-about__portrait { grid-area: portrait; align-self: start; max-width: 300px; padding: .75rem; background: var(--museum-light, var(--bg)); }
+.home-about__portrait { position: relative; margin-top: 1.5rem; box-shadow: 24px 24px 0 -1px var(--museum-warm); }
+.home-about__portrait::after { position: absolute; left: -1.3rem; top: -.9rem; width: 3rem; height: 3rem; content: ''; border-top: 1px solid var(--museum-mark); border-left: 1px solid var(--museum-mark); pointer-events: none; }
 .home-about__portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
 .home-about__text { grid-area: bio; min-width: 0; }
 .home-about__name { margin: 0 0 .25rem; font-size: 1.5rem; font-weight: 400; letter-spacing: .06em; }
+.home-about__name { font-family: var(--font-jp,'Noto Serif JP',serif); font-size: clamp(1.7rem,3vw,2.5rem); }
 .home-about__medium { margin: 0 0 1.5rem; color: var(--museum-muted, var(--fg-3)); font-size: .875rem; }
 .home-about__description { max-width: 65ch; margin: 0 0 1rem; font-size: 1rem; line-height: 1.9; }
 .home-about__social { margin-top: 1.5rem; }
@@ -160,11 +164,16 @@ useHead({
 .home-journey__details summary svg { width: 20px; height: 20px; flex: none; transition: transform .25s ease; }
 .home-journey__details[open] summary svg { transform: rotate(180deg); }
 .home-journey__details ol { display: grid; gap: 2rem; margin: 0; padding: 1.5rem 0 2.5rem; list-style: none; }
+.home-journey__details ol { gap: 0; padding-block: .75rem 2rem; }
+.home-journey__details li { padding: 1rem 0; border-bottom: 1px solid var(--museum-line); }
+.home-journey__details li:last-child { border-bottom: 0; }
 .home-journey__details li { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 1.5rem; }
 .home-journey__details time { padding-top: .2rem; color: var(--museum-muted, var(--fg-3)); font-size: .9375rem; font-variant-numeric: tabular-nums; }
 .home-journey__details h3 { margin: 0 0 .5rem; font-size: 1.125rem; font-weight: 400; }
 .home-journey__details li p { margin: 0; color: var(--museum-muted, var(--fg-3)); font-size: .9375rem; line-height: 1.8; }
 .home-signature { padding: 4rem 1.5rem 5rem; text-align: center; background: var(--museum-warm, var(--bg-sub)); }
+.home-signature { position: relative; overflow: hidden; }
+.home-signature::before { position: absolute; top: 50%; left: 50%; width: min(80vw,20rem); aspect-ratio: 1; content: ''; border: 1px solid color-mix(in srgb,var(--museum-mark),transparent 78%); border-radius: 50%; transform: translate(-50%,-50%); pointer-events: none; }
 .home-signature__seal { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 56px; background: transparent; border: 0; cursor: pointer; }
 .home-signature__name { margin: 1.25rem 0 0; font-family: var(--font-jp, 'Noto Serif JP', serif); font-size: 1.5rem; letter-spacing: .2em; }
 .home-signature__line { margin: 1.5rem 0 0; font-family: var(--font-jp, 'Noto Serif JP', serif); color: var(--museum-muted, var(--fg-3)); font-size: 1rem; line-height: 1.8; letter-spacing: .1em; }

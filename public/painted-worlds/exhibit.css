@@ -310,3 +310,188 @@ dialog[data-service] img { height: auto; max-height: 58svh; }
 #directions p, dialog[data-service] #original-date { font-size: 15px; line-height: 1.65; }
 #directions #show-plan { border: 0; text-decoration: underline; text-underline-offset: .35em; }
 @media(max-width:450px) { #visitor-services button, #directions button { font-size: 13px; padding: 4px; } }
+
+/* The visitor interface borrows its enamel and gilt from the actual hall. */
+:root {
+  --exhibit-green: #103e36;
+  --exhibit-gold: #aa7c46;
+  --exhibit-cream: #f6f1e7;
+  --exhibit-rule: #d8cbb8;
+}
+:root.dark {
+  --exhibit-green: #173a35;
+  --exhibit-gold: #d9b783;
+  --exhibit-cream: #292622;
+  --exhibit-rule: #625747;
+}
+
+.glass-action, .walk-guide, #walk-help {
+  background: linear-gradient(135deg, rgb(13 48 42 / 94%), rgb(17 38 34 / 89%));
+  border-color: rgb(232 203 145 / 69%);
+  box-shadow: 0 12px 32px rgb(12 18 14 / 28%), inset 0 1px rgb(255 245 217 / 18%);
+}
+.glass-action { border-radius: 1px; text-shadow: 0 1px 2px rgb(0 0 0 / 35%); transition: background-color .3s, border-color .3s, transform .3s; }
+.glass-action:hover { background: #225248; border-color: #f2d6a0; transform: translateY(-2px); }
+.glass-action:active { transform: translateY(0); }
+#back::before { content: ''; width: 8px; height: 8px; border: solid #e7c892; border-width: 0 0 1.5px 1.5px; transform: rotate(45deg); }
+#walk-toggle svg { color: #e4c48d; }
+
+#guide {
+  border: 1px solid var(--exhibit-rule);
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--exhibit-cream) 96%, transparent);
+  box-shadow: 0 24px 70px rgb(17 20 15 / 26%), inset 0 0 0 5px color-mix(in srgb, var(--exhibit-cream) 92%, transparent), inset 0 0 0 6px var(--exhibit-rule);
+  padding: 30px 26px 24px;
+  scrollbar-color: var(--exhibit-gold) transparent;
+}
+body[data-world="hall"] #guide { top: calc(var(--top) + 56px); }
+.room-heading { align-items: start; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--exhibit-rule); }
+.room-heading__identity { min-width: 0; }
+.room-heading__eyebrow { display: block; margin-bottom: 7px; color: var(--exhibit-gold); font: 600 10px/1.4 var(--sans); letter-spacing: .21em; }
+.room-heading__eyebrow span { margin-inline: .5em; }
+.room-heading h1 { font-size: clamp(23px, 2.6vw, 30px); line-height: 1.35; letter-spacing: .085em; }
+#sculpture { color: var(--mark); border-bottom: 1px solid currentColor; padding: 2px 0; white-space: nowrap; min-height: 28px; }
+.hall-options { margin-top: 14px; }
+.hall-view { background: color-mix(in srgb, var(--exhibit-cream) 75%, white); border: 1px solid var(--exhibit-rule); color: var(--ink); padding-inline: 13px; border-radius: 0; }
+:root.dark .hall-view { background: #352f29; }
+#wall-preview { background: var(--exhibit-green); color: #fff9e9; border-radius: 0; min-height: 44px; }
+#visitor-services { margin: 16px 0 10px; gap: 8px; }
+#visitor-services button { min-height: 48px; padding: 8px 9px; color: var(--exhibit-green); border-color: var(--exhibit-rule); background: color-mix(in srgb, var(--exhibit-cream) 88%, white); font-size: 12px; letter-spacing: .035em; text-align: center; transition: border-color .25s, background-color .25s; }
+:root.dark #visitor-services button { color: #eddbbb; background: #343029; }
+#visitor-services button::first-letter { color: var(--exhibit-gold); }
+#visitor-services button:hover { border-color: var(--exhibit-gold); background: var(--warm); }
+.room-index { margin-top: 22px; }
+.index-header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 8px; border-bottom: 1px solid var(--exhibit-rule); padding-bottom: 9px; }
+.index-header h2 { font-size: 15px; letter-spacing: .08em; }
+.index-header__mark { color: var(--exhibit-gold); font: 10px/1.5 var(--sans); letter-spacing: .08em; white-space: nowrap; }
+.years { grid-column: 1 / -1; min-width: 0; margin-top: 7px; gap: 2px; border: 0; }
+.years button { min-height: 42px; font-size: 12px; border-bottom-width: 1px; }
+.years button:hover { color: var(--ink); }
+.years button[aria-pressed="true"] { border-color: var(--exhibit-gold); }
+.doors { gap: 9px 7px; margin-top: 12px; }
+.doors a { border: 1px solid transparent; padding: 6px 3px 8px; transition: background-color .25s, border-color .25s, transform .25s; }
+.doors a:hover, .doors a:focus-visible { border-color: var(--exhibit-rule); background: color-mix(in srgb, var(--warm) 75%, transparent); transform: translateY(-2px); }
+.doors img { height: clamp(64px, 10svh, 92px); margin-bottom: 6px; filter: drop-shadow(0 3px 3px rgb(42 26 9 / 15%)); }
+.doors strong { font-size: 12px; line-height: 1.55; font-weight: 400; }
+.work-plaque { margin-block: 16px; padding: 12px 0; border-block: 1px solid var(--exhibit-rule); }
+.work-title { font-size: 18px; letter-spacing: .055em; }
+.work-meta { letter-spacing: .08em; }
+.work-actions button, .view-tools button, .stations button { transition: background-color .25s, color .25s; }
+.work-actions button { border-color: var(--exhibit-rule); }
+#original { background: var(--exhibit-green); color: #fffbf0; }
+.stations { border-color: var(--exhibit-rule); }
+.stations button[aria-pressed="true"] { border-color: var(--exhibit-gold); }
+.view-caption { border-top: 1px solid var(--exhibit-rule); padding-top: 12px; line-height: 1.7; }
+#hint { line-height: 1.6; }
+.view-tools { border: 1px solid var(--exhibit-rule); margin-block: 10px 15px; }
+.view-tools button + button { border-left: 1px solid var(--exhibit-rule); }
+#gallery-link { margin-top: 10px; color: var(--mark); font-size: 12px; letter-spacing: .1em; }
+
+.walk-guide { border-radius: 1px; padding-bottom: 10px; }
+.walk-guide::before { content: 'MUSÉE YOUNG'; margin-top: 11px; color: #dfc18e; font: 600 9px var(--sans); letter-spacing: .14em; }
+#locator { margin-block: -4px; }
+#walk-stick { border-color: #edd0a3; box-shadow: 0 7px 22px rgb(0 0 0 / 25%), inset 0 0 0 5px rgb(255 248 233 / 8%); }
+#walk-help { font-size: 12px; letter-spacing: .08em; border: 1px solid rgb(232 203 145 / 60%); }
+
+.js .scene[aria-busy="true"] #arrival {
+  bottom: max(9dvh, 80px); width: min(350px, calc(100% - 40px)); padding: 20px 24px 21px;
+  background: linear-gradient(145deg, rgb(12 51 44 / 96%), rgb(13 38 34 / 94%));
+  border-color: #d9b87f; border-radius: 1px;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 36%), inset 0 0 0 5px rgb(24 63 52 / 90%), inset 0 0 0 6px rgb(228 193 129 / 28%);
+}
+.arrival-label strong { letter-spacing: .12em; }
+.arrival-label span { color: #eacb9b; font-size: 11px; letter-spacing: .12em; }
+.arrival-track { height: 1px; margin-top: 17px; background: #edddb268; }
+.arrival-track::before { background: #fff0c3; }
+
+dialog { border: 1px solid var(--exhibit-rule); border-radius: 1px; padding: clamp(16px, 3vw, 28px); box-shadow: 0 26px 80px rgb(0 0 0 / 25%), inset 0 0 0 6px var(--paper), inset 0 0 0 7px var(--exhibit-rule); }
+dialog::backdrop { background: rgb(16 26 22 / 80%); backdrop-filter: blur(5px); }
+dialog header { border-bottom: 1px solid var(--exhibit-rule); padding-bottom: 14px; margin-bottom: 16px; }
+dialog h2 { letter-spacing: .06em; }
+dialog #close { border-color: var(--exhibit-rule); }
+#directions nav { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-block: 17px; }
+#directions nav button { display: flex; flex-direction: column; align-items: center; min-width: 0; min-height: 44px; padding: 7px; border: 1px solid var(--exhibit-rule); background: color-mix(in srgb, var(--exhibit-cream) 88%, white); text-align: center; font-size: 13px; transition: border-color .25s, transform .25s; }
+:root.dark #directions nav button { background: #343029; }
+#directions nav button:hover { border-color: var(--exhibit-gold); transform: translateY(-2px); }
+#directions nav img { width: 100%; height: clamp(70px, 15svh, 125px); object-fit: cover; margin-bottom: 9px; }
+#directions nav small { color: var(--muted); letter-spacing: .16em; font-variant-numeric: tabular-nums; }
+#directions nav span { font: 500 14px/1.7 var(--serif); letter-spacing: .05em; }
+#directions #show-plan { color: var(--mark); padding-inline: 0; }
+#save-ticket { background: var(--exhibit-green); border-color: var(--exhibit-gold); }
+
+@media (max-width: 720px), (max-height: 480px) {
+  #guide { padding: 20px 17px; }
+  .room-heading h1 { font-size: 22px; }
+  .room-heading__eyebrow { font-size: 9px; }
+  .walk-guide::before { font-size: 7px; }
+  #walk-help { padding: 8px 9px; }
+}
+@media (max-width: 370px) {
+  #guide { padding-inline: 13px; }
+  .index-header__mark { font-size: 8px; }
+  .doors { gap: 5px; }
+  .doors strong { font-size: 11px; }
+  .hall-view { min-width: 0; padding-inline: 5px; }
+  #visitor-services button { padding-inline: 3px; }
+  #directions nav { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 650px) and (max-height: 695px) {
+  body[data-world="hall"] #guide { padding-block: 14px; max-height: calc(100dvh - var(--top) - var(--bottom) - 56px); }
+  .room-heading__eyebrow { display: none; }
+  .room-heading { padding-bottom: 6px; }
+  #visitor-services, .hall-options, .room-index, .doors { margin-top: 8px; }
+  .index-header { gap: 4px; padding-bottom: 4px; }
+  .years { margin: 0; }
+  .doors a { padding-block: 3px; }
+  .doors img { height: 55px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-action, .doors a, #visitor-services button, .work-actions button, .view-tools button, .stations button, #directions nav button { transition: none; }
+  .glass-action:hover, .doors a:hover, #directions nav button:hover { transform: none; }
+}
+
+/* In-room exploration shares the walk controls without the hall floor plan. */
+#explore { bottom: var(--bottom); left: var(--left); }
+#explore svg { color: #edcd91; }
+body:not([data-world="hall"]) #walk-hud > :not(#walk-stick) { display: none; }
+#explore[aria-pressed="true"] { left: auto; right: var(--right); }
+body:has(#explore[aria-pressed="true"]) #quiet { display: none; }
+.field-tools, #field-note {
+  position: absolute; z-index: 2; left: 50%; translate: -50% 0;
+  background: rgb(10 41 36 / 91%); color: #fff9ea; border: 1px solid #d6b680;
+  box-shadow: 0 4px 15px #10151024; font-size: 13px; letter-spacing: .065em;
+}
+.field-tools { bottom: var(--bottom); display: flex; white-space: nowrap; }
+.field-tools button { display: grid; place-items: center; min-width: 46px; color: #f6d79d; }
+.field-tools button + button { border-left: 1px solid #edce944a; }
+.field-tools button:hover { background: #39645b; }
+.field-tools button:focus-visible { outline-color: white; }
+#light-switch { color: #fff9ea; padding-inline: 14px; }
+#light-switch[aria-pressed="true"] { background: #f0d49d; color: #12342e; }
+#field-note {
+  pointer-events: none; bottom: calc(var(--bottom) + 57px); max-width: calc(100% - 40px);
+  width: max-content; margin: 0; padding: 9px 15px; text-align: center; line-height: 1.6;
+}
+#find-light { position: absolute; z-index: 1; translate: -50% -50%; padding: 0; display: grid; place-items: center; }
+#find-light svg { filter: drop-shadow(0 1px 3px #1f271a99); }
+#find-light circle { fill: #133b35c9; stroke: #ffe3a4; }
+#find-light path { fill: #ffedbc; }
+#find-light[aria-pressed="true"] circle { fill: #ffebc4ed; stroke: #5f4322; }
+#find-light[aria-pressed="true"] path { fill: #214b41; }
+#find-light[aria-pressed="true"] svg { scale: .65; opacity: .64; }
+#find-light:focus-visible { outline-color: white; }
+.doors [data-discovered] { position: relative; }
+.doors [data-discovered]::after { content: ''; position: absolute; top: 4px; right: 3px; width: 8px; height: 8px; transform: rotate(45deg); background: var(--exhibit-gold); box-shadow: 0 0 0 2px var(--paper); }
+@media (prefers-reduced-motion: no-preference) {
+  #find-light svg { animation: glimmer 3.6s ease-in-out infinite; }
+  @keyframes glimmer { 50% { transform: scale(.85); } }
+}
+@media (max-width: 720px) {
+  body:not([data-world="hall"]) #walk-stick { width: 82px; }
+  .field-tools { left: auto; right: var(--right); translate: none; bottom: calc(var(--bottom) + 52px); }
+  #light-switch { padding-inline: 9px; font-size: 12px; }
+  #field-note { bottom: calc(var(--bottom) + 109px); font-size: 12px; }
+}
+@media (max-height: 460px) {
+  #field-note { display: none; }
+}

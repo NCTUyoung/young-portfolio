@@ -79,9 +79,32 @@
     <p id="walk-help"><span>WASD 移動　Q / E 轉身　拖曳環看　點畫欣賞</span><span>搖桿移動　滑動環看　點畫欣賞</span></p>
   </div>
   <button id="quiet" type="button" class="glass-action" aria-controls="guide" aria-expanded="false" hidden>展開導覽</button>
+  <button id="explore" type="button" class="glass-action" aria-pressed="false" hidden>
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+      <path d="M12 1 18.5 3 22.5 8.6v6.8L18.5 21 12 23 5.5 21 1.5 15.4V8.6L5.5 3Z"/>
+      <path d="m17.5 6.5-3.3 7.7-7.7 3.3 3.3-7.7Z M9.8 9.8l4.4 4.4"/>
+    </svg><span>探索畫界</span>
+  </button>
+  <div id="field" hidden>
+    <button id="find-light" type="button" aria-pressed="false">
+      <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
+        <circle r="15" cx="22" cy="22"/><path d="M22 2Q22 22 42 22Q22 22 22 42Q22 22 2 22Q22 22 22 2Z"/>
+      </svg>
+    </button>
+    <div class="field-tools">
+      <button id="light-switch" type="button" aria-pressed="false"></button>
+      <button id="recenter" type="button" aria-label="回到探索起點" title="回到探索起點">
+        <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg>
+      </button>
+      <button id="postcard" type="button" aria-label="拍攝紀念明信片" title="拍攝紀念明信片">
+        <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" fill="none" stroke-width="1.6" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+    </div>
+    <p id="field-note" role="status"></p>
+  </div>
   <aside id="guide" aria-labelledby="room-title" hidden>
     <header class="room-heading">
-      <h1 id="room-title" tabindex="-1">畫界迴廊</h1>
+      <div class="room-heading__identity"><span class="room-heading__eyebrow" aria-hidden="true">MUSÉE YOUNG <span>·</span> COLLECTION</span><h1 id="room-title" tabindex="-1">畫界迴廊</h1></div>
       <button id="sculpture" type="button" hidden>近看雕像</button>
     </header>
     <div class="work-plaque" hidden>
@@ -119,6 +142,7 @@
     <section class="room-index" aria-labelledby="work-index-title" hidden>
       <header class="index-header">
         <h2 id="work-index-title">作品索引</h2>
+        <span class="index-header__mark">37 幅掛畫　／　27 間畫界</span>
         <div class="years" role="group" aria-label="作品年份">
           <button type="button" id="archive-toggle" aria-pressed="false">2018</button>
         </div>
@@ -145,7 +169,7 @@
   <img alt=""><p id="original-date"></p>
   <a id="save-ticket" download="畫界迴廊－入館紀念票.png" hidden>儲存紀念票 ↓</a>
   <div id="directions" hidden>
-    <p>從一幅作品開始，進入展間後可用左右箭頭繼續參觀。</p>
+    <p>每年選一幅。進入展間，按「探索畫界」就能走進畫裡。</p>
     <nav aria-label="推薦展間"></nav>
     <button id="show-plan" type="button">查看全館作品索引</button>
   </div>

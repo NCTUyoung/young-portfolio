@@ -6,6 +6,18 @@ import { ambientContact } from './effects/contact.js'
 import { finishMuseum, textureList } from './effects/museum.js'
 import { tidalWater } from './effects/water.js'
 import { roomLight } from './effects/light.js'
+import { discoveries, walkArea } from './effects/exploration.js'
+
+function loadScenery(id) {
+  if (id === 'hall') return
+  if (['orchard','2021-13','2022-01-16','2022-02-26','2022-15','2023-22','2022-23','2022-08-13'].includes(id))
+    return import('./effects/breeze.js').then(m => m.breeze)
+  if (['2024-23','2024-28','solitude','2023-51','2023-20','porsche-356'].includes(id))
+    return import('./effects/horizon.js').then(m => m.horizon)
+  if (['2024-18-4','2024-52','raven','diamond','2025-36','stage'].includes(id))
+    return import('./effects/prism.js').then(m => m.prism)
+  return import('./effects/lamplight.js').then(m => m.lamplight)
+}
 
 function loadLighting(id) {
   if (/^202[123]-/.test(id)) return import('./effects/atelier.js').then(m => m.atelier)
@@ -179,28 +191,46 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
 
   let aimDirty = false
   let focusedArt
+  let area
+  let discovery
+  let snapshot
+  const marker = new T.Vector3()
   let detailTask
   let detailTimer
   const walker = createHallWalk({
     camera, canvas, stick: navigation.stick, draw,
     onChange(pose) {
-      aimDirty = true
+      aimDirty = world === 'hall'
       navigation.onPose?.(pose)
     }
   })
 
   function walk(pose) {
-    if (world !== 'hall') return
+    if (!world) return
     interruptTravel()
     orbit.enabled = false
-    camera.fov = camera.aspect < 1 ? 86 : 74
+    area = world === 'hall' ? null : walkArea(world, data.rooms[world].views[0])
+    if (visitorHands) handsLowered = 1
+    camera.fov = walkFov()
     camera.updateProjectionMatrix()
-    walker.start(pose)
+    walker.start(pose ?? area?.origin, area)
+  }
+
+  function walkFov() {
+    if (!area) return camera.aspect < 1 ? 86 : 74
+    return area.fov + (camera.aspect < 1 ? (world === '2021-e39' ? 8 : 17) : 0)
+  }
+
+  function illuminate(active) {
+    if (!discovery) return
+    discovery.active = active
+    draw()
   }
 
   function stopWalk() {
     if (!walker.active) return
     walker.stop()
+    area = null
     orbit.enabled = true
     aimDirty = false
     focusArt()
@@ -305,12 +335,12 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
         displayCamera.position.copy(orbit.target).addScaledVector(sightline, clearance)
       }
     }
-    if (world === '2023-51' && displayCamera.position.y < 1.42) {
+    if (!walker.active && world === '2023-51' && displayCamera.position.y < 1.42) {
       // The station portrait is viewed over a waist-high parapet.
       displayCamera.position.y = 1.42
       displayCamera.lookAt(orbit.target)
     }
-    if (world === '2024-55') {
+    if (!walker.active && world === '2024-55') {
       // Walk around the front edge of the copier to keep the artist's hands in sight.
       const eastAisle = T.MathUtils.smoothstep(sightline.x, .50, .96)
       displayCamera.position.copy(camera.position).lerp(orbit.target, .64 * eastAisle)
@@ -318,7 +348,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       displayCamera.position.y += 1.22 * eastAisle
       displayCamera.lookAt(orbit.target)
     }
-    if (world === '2021-13' || world === '2022-01-16' || world === '2022-02-26') {
+    if (!walker.active && ['2021-13','2022-01-16','2022-02-26'].includes(world)) {
       // Follow the flower border above the tulips on the side approaches.
       const border = T.MathUtils.smoothstep(Math.abs(sightline.x), .42, .93)
       const rise = Math.max(0, 1.57-displayCamera.position.y)
@@ -326,7 +356,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       displayCamera.lookAt(orbit.target)
     }
     const path = sceneryPaths[world]
-    if (path) {
+    if (path && !walker.active) {
       const side = T.MathUtils.smoothstep(sightline.x, .15, .80)
       const clearance = side * T.MathUtils.smoothstep(distance, path.from, path.to)
       displayCamera.position.lerp(orbit.target, path.approach * clearance)
@@ -371,11 +401,16 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       for (const station of room.userData.stations ?? []) station.visible = walker.active || displayCamera.position.z > 5.82
     }
     displayCamera.updateMatrixWorld()
-    if (walker.active && aimDirty) {
+    if (area && discovery) {
+      marker.copy(discovery.anchor).project(displayCamera)
+      navigation.onMarker?.(marker)
+    }
+    if (world === 'hall' && walker.active && aimDirty) {
       aimDirty = false
       focusArt(paintingAt())
     }
     if (visitorHands) {
+      visitorHands.visible = !area
       const yaw = Math.atan2(sightline.x, sightline.z)
       const turn = Math.min(1, 1 - Math.cos(yaw - visitorFacing))
       visitorHands.position.copy(displayCamera.position)
@@ -385,17 +420,37 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     }
     effects?.fx.update(displayCamera, time, reduced.matches)
     if (effects?.rig?.update?.(displayCamera, time, reduced.matches)) renderer.shadowMap.needsUpdate = true
+    let fading = false
+    if (discovery) {
+      const d = discovery
+      const goal = Number(d.active)
+      const delta = Math.min(.1, Math.max(0, time - d.time) / 1000)
+      d.time = time
+      d.amount = reduced.matches ? goal : T.MathUtils.lerp(d.amount, goal, 1 - Math.exp(-delta * 6))
+      fading = Math.abs(d.amount - goal) > .003
+      if (!fading) d.amount = goal
+      d.lamp.intensity = d.power * d.amount
+      fill.color.copy(d.baseColor).lerp(d.lamp.color, .57 * d.amount)
+      hemi.intensity = d.sky * (1 - .35 * d.amount)
+    }
+    if (effects?.detail?.update?.(displayCamera, time, reduced.matches, discovery?.amount ?? 0)) renderer.shadowMap.needsUpdate = true
     effects?.tide?.reflect?.(renderer, scene, displayCamera)
     if (contact) contact.render(scene, displayCamera, world)
     else renderer.render(scene, displayCamera)
+    // Read the freshly rendered buffer before the browser releases it.
+    if (snapshot) {
+      const capture = snapshot
+      snapshot = null
+      capture(canvas)
+    }
     if (software && world === 'hall') {
       submitted = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
       gl.flush()
     }
-    if (travel) draw()
+    if (travel || fading) draw()
     else if (effects?.animated && !reduced.matches && !document.hidden) {
       if ((effects.tide || effects.garden || world === '2022-08-13') && !software) draw()
-      else lightTimer = setTimeout(draw, world === '2025-36' ? 100 : 160)
+      else lightTimer = setTimeout(draw, software ? 160 : 40)
     }
   }
   function resize() {
@@ -403,7 +458,7 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     if (!width || !height) return
     renderer.setSize(width, height, false)
     camera.aspect = width / height
-    if (walker.active) camera.fov = camera.aspect < 1 ? 86 : 74
+    if (walker.active) camera.fov = walkFov()
     camera.updateProjectionMatrix()
     draw()
   }
@@ -572,6 +627,8 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       (navigator.deviceMemory ?? 4) >= 4
     if (retain) savedHall = { room, effects, hallHangings, environment: scene.environment }
     effects = null
+    discovery = null
+    snapshot = null
     preparing = false
     pending?.abort()
     pending = null
@@ -687,7 +744,9 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
       model(id, signal), hall ? model('statue', signal) : null,
       loadTexture(reflection, signal, 'environment'), orchard ? loadTexture(data.canopyLight, signal) : null,
       (orchard || country) && data.sky !== reflection ? loadTexture(data.sky, signal) : null,
-      loadLighting(id),
+      Promise.all([loadLighting(id), loadScenery(id)?.catch(error => {
+        console.warn('Room scenery unavailable', id, error)
+      })]),
       ...furniture.map(([name, path]) => model(name, signal, path)),
       ...surfaces.map(name => loadTexture(data.scenography[name], signal, 'surface'))
     ])
@@ -742,7 +801,12 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
         visitorHands.quaternion.copy(restCamera.quaternion)
         room.add(visitorHands)
         visitorHands.attach(phone)
-        phone.traverse(node => { node.castShadow = false })
+        // The ink pass for hand mesh 15 is a separate root in the GLB.
+        // Move it with the phone so lowering it leaves no floating silhouette.
+        const outline = primary.children.find(node => node.userData.name === 'Original ink contour 15'
+          || node.name === 'Original_ink_contour_15')
+        if (outline) visitorHands.attach(outline)
+        visitorHands.traverse(node => { node.castShadow = false })
       }
     }
     const legacy = Object.hasOwn(palettes, id)
@@ -835,11 +899,33 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     }
     if (lighting) {
       const fx = roomLight(room)
-      const context = { id, room, primary, key, fill, hemi, fx, artwork }
-      const rig = lighting(context)
+      const beacon = hall ? null : new T.Vector3(...discoveries[id][1])
+      const context = { id, room, primary, key, fill, hemi, fx, artwork, software, beacon }
+      const [light, scenery] = lighting
+      const rig = light(context)
+      if (id === '2024-18-4') {
+        // Keep the pale dress distinct from the high-key opalescent backdrop.
+        key.intensity *= .86
+        hemi.intensity *= .84
+      }
+      let detail
+      try { detail = scenery?.(context) }
+      catch (error) { console.warn('Room scenery unavailable', id, error) }
       finishMuseum(context, software)
       const tide = tidalWater(context, software)
-      effects = { fx, rig, tide, garden: country, animated: country || fx.animated || rig?.animated || tide?.animated }
+      effects = { fx, rig, detail, tide, garden: country,
+        animated: country || fx.animated || rig?.animated || detail?.animated || tide?.animated }
+      if (!hall) {
+        const [, , color] = discoveries[id]
+        const anchor = beacon
+        const scale = Math.max(1, anchor.distanceTo(new T.Vector3(...data.rooms[id].views[0].position)) / 3)
+        const lamp = new T.PointLight(color, 0, scale * 4, 1.6)
+        lamp.position.copy(anchor).lerp(new T.Vector3(...data.rooms[id].views[0].position), .13)
+        lamp.position.y += .34 * scale
+        room.add(lamp)
+        discovery = { anchor, lamp, active: false, amount: 0, time: 0, power: 2.9 * scale,
+          baseColor: fill.color.clone(), sky: hemi.intensity }
+      }
     } else if (!restored) {
       console.warn('Room lighting unavailable', id, loaded[5].reason)
     }
@@ -941,7 +1027,8 @@ export function createExhibition(canvas, data, enterPainting, navigation = {}) {
     renderer.dispose()
   })
   resize()
-  return { show, prepare, present, setView, move, clear, hangPaintings, walk, stopWalk, pose: walker.pose,
+  return { show, prepare, present, setView, move, clear, hangPaintings, walk, stopWalk, illuminate, pose: walker.pose,
+    capture(callback) { snapshot = callback; draw() },
     currentView: () => ({ position: camera.position.toArray(), target: orbit.target.toArray(), fov: camera.fov }),
     hallView: wall => getHallWallView(wall, canvas.clientWidth / Math.max(1, canvas.clientHeight)),
     hallOverview: () => getHallOverview(canvas.clientWidth / Math.max(1, canvas.clientHeight)) }

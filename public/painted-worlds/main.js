@@ -1,5 +1,7 @@
+import { printPostcard } from './effects/postcard.js'
 import { printTicket } from './effects/admission.js'
 import { hallWallForYear, wallAngles } from './hall-hanging.js'
+import { discoveries } from './effects/exploration.js'
 
 const $ = selector => document.querySelector(selector)
 const canvas = $('canvas')
@@ -116,6 +118,94 @@ async function mount() {
   let archivePose
   let wall = hallView.value
   let hallYear = year
+  const explore = $('#explore')
+  const field = $('#field')
+  const marker = $('#find-light')
+  const lightSwitch = $('#light-switch')
+  const note = $('#field-note')
+  let exploring = false
+  let lit = false
+  let noteTimer
+  const found = new Set()
+
+  function tell(text) {
+    clearTimeout(noteTimer)
+    note.textContent = text
+    note.hidden = false
+    noteTimer = setTimeout(() => { note.hidden = true }, 5700)
+  }
+
+  function switchLight() {
+    if (!exploring) return
+    lit = !lit
+    engine.illuminate(lit)
+    const [name,,, hint] = discoveries[room]
+    if (lit) found.add(room)
+    tell(lit ? hint : '已恢復原光線')
+    for (const control of [marker, lightSwitch]) control.setAttribute('aria-pressed', String(lit))
+    lightSwitch.textContent = lit ? '恢復原光' : '點亮' + name
+    canvas.focus({ preventScroll: true })
+  }
+
+  function setExploring(active) {
+    if (exploring === active) return
+    exploring = active
+    shell.dataset.exploring = String(active)
+    explore.setAttribute('aria-pressed', String(active))
+    explore.querySelector('span').textContent = active ? '結束探索' : '探索畫界'
+    field.hidden = !active
+    marker.hidden = true
+    if (active) {
+      if (!guide.hidden) setGuide(false)
+      const [name] = discoveries[room]
+      marker.setAttribute('aria-label', name)
+      marker.title = name
+      lightSwitch.textContent = '點亮' + name
+      lit = false
+      for (const control of [marker, lightSwitch]) control.setAttribute('aria-pressed', 'false')
+      tell(mobile.matches ? '搖桿移動，滑動環看，點星光改變光線。' : 'WASD 移動，拖曳環看，點星光或按 Enter。')
+      setWalking(true)
+    } else {
+      clearTimeout(noteTimer)
+      setWalking(false)
+      engine.illuminate(false)
+      if (live) engine.setView(view())
+    }
+    refresh()
+  }
+
+  explore.onclick = () => setExploring(!exploring)
+  lightSwitch.onclick = marker.onclick = switchLight
+  // A drag on the canvas can suppress the next synthesized click on touch
+  // devices. Accept a release on the same control and cancel the duplicate.
+  for (const control of [explore, marker, lightSwitch, $('#recenter'), $('#postcard')]) {
+    control.addEventListener('touchend', event => {
+      if (!event.cancelable || event.changedTouches.length !== 1) return
+      const touch = event.changedTouches[0]
+      if (!control.contains(document.elementFromPoint(touch.clientX, touch.clientY))) return
+      event.preventDefault()
+      control.click()
+    }, { passive: false })
+  }
+  $('#recenter').onclick = () => {
+    engine.walk()
+    canvas.focus({ preventScroll: true })
+  }
+  $('#postcard').onclick = () => {
+    const work = works.get(room)
+    engine.capture(frame => {
+      const card = printPostcard(frame, work, lit)
+      card.toBlob(blob => {
+        if (!blob) return
+        const link = document.createElement('a')
+        link.href = URL.createObjectURL(blob)
+        link.download = '畫界明信片－' + work.title + '.png'
+        link.click()
+        setTimeout(() => URL.revokeObjectURL(link.href), 30000)
+      })
+    })
+    canvas.focus({ preventScroll: true })
+  }
 
   function view() {
     if (room === 'hall') {
@@ -151,11 +241,20 @@ async function mount() {
   const navigation = {
     stick: $('#walk-stick'),
     source: id => artById.get(id)?.art.src,
+    onMarker({ x, y, z }) {
+      const visible = exploring && Math.abs(z) < 1 && Math.abs(x) < 1 - 50 / innerWidth &&
+        y < 1 - 152 / innerHeight && y > -1 + 258 / innerHeight
+      marker.hidden = !visible
+      if (!visible) return
+      marker.style.left = (x + 1) * 50 + '%'
+      marker.style.top = (1 - y) * 50 + '%'
+    },
     onPose({ x, z, yaw, pitch }) {
       shell.dataset.walkX = x.toFixed(3)
       shell.dataset.walkZ = z.toFixed(3)
       shell.dataset.walkYaw = yaw.toFixed(4)
       shell.dataset.walkPitch = pitch.toFixed(4)
+      if (exploring) return
       visitor.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + (-yaw * 180 / Math.PI) + ')')
       // Find the wall at the end of the viewing ray, including off-centre positions.
       let nearest = Infinity
@@ -190,6 +289,7 @@ async function mount() {
   }
 
   function setGuide(open, preview = false) {
+    if (open && exploring) setExploring(false)
     const hall = room === 'hall'
     guide.hidden = !open
     if (open) document.body.dataset.guide = 'open'
@@ -246,6 +346,9 @@ async function mount() {
   }
 
   function renderDoors() {
+    $('.index-header__mark').textContent = found.size
+      ? '已點亮　' + found.size + ' / ' + registry.length + ' 間畫界'
+      : paintings.length + ' 幅掛畫　／　' + registry.length + ' 間畫界'
     for (const button of years.children) button.setAttribute('aria-pressed', String(Number(button.dataset.year ?? 2018) === year))
     const selection = yearWorks()
     doors.replaceChildren(...selection.map(work => {
@@ -263,6 +366,10 @@ async function mount() {
       const title = document.createElement('strong')
       title.textContent = work.art.title
       link.append(image, title)
+      if (found.has(work.id)) {
+        link.dataset.discovered = 'true'
+        link.title = '已點亮' + discoveries[work.id][0]
+      }
       link.onclick = event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
         event.preventDefault()
@@ -285,6 +392,7 @@ async function mount() {
   }
 
   function selectStation(position) {
+    if (exploring) setExploring(false)
     station = position
     refresh()
     if (live) engine.setView(view(), true)
@@ -358,6 +466,7 @@ async function mount() {
     previewWall.hidden = !hall
     previewWall.textContent = closeup ? '只看雕像' : hallView.value === 'overview' ? '只看全景' : '只看展牆'
     quiet.hidden = hall
+    explore.hidden = hall || !live || !guide.hidden
     quiet.setAttribute('aria-expanded', String(!hall && !guide.hidden))
     quiet.textContent = guide.hidden ? '展開導覽' : '收起導覽'
     if (!live && hall && !closeup && hallView.value !== 'overview') {
@@ -373,7 +482,8 @@ async function mount() {
     shell.dataset.ready = String(!loading)
     shell.dataset.preview = String(!settings)
     canvas.tabIndex = live ? 0 : -1
-    if (live) canvas.setAttribute('aria-label', walking ? '自由走動。方向鍵移動，Q、E 轉身，拖曳環看，按 Enter 進入畫作，Esc 開啟作品索引。' : description.replace(/。$/, '') + '。可用方向鍵調整角度與遠近。')
+    if (live) canvas.setAttribute('aria-label', exploring ? '探索畫界。方向鍵移動，Q、E 轉身，Enter 切換光線，Esc 結束探索。'
+      : walking ? '自由走動。方向鍵移動，Q、E 轉身，拖曳環看，按 Enter 進入畫作，Esc 開啟作品索引。' : description.replace(/。$/, '') + '。可用方向鍵調整角度與遠近。')
     canvas.setAttribute('aria-hidden', String(!live))
     $('.view-tools').hidden = !live
     hallView.hidden = !hall
@@ -444,6 +554,7 @@ async function mount() {
 
   function onRoomChange(id) {
     if (id === room) return
+    if (exploring) setExploring(false)
     archivePose = undefined
     if (dialog.open) dialog.close()
     if (room === 'hall') {
@@ -542,7 +653,15 @@ async function mount() {
     const link = document.createElement('button')
     link.type = 'button'
     link.dataset.tour = id
-    link.textContent = work.year + '　' + title + '　↗'
+    const image = document.createElement('img')
+    image.src = data.rooms[id].stills[0]
+    image.loading = 'lazy'
+    image.alt = ''
+    const label = document.createElement('span')
+    label.textContent = title
+    const yearLabel = document.createElement('small')
+    yearLabel.textContent = String(work.year)
+    link.append(image, yearLabel, label)
     link.onclick = () => goToRoom(id)
     directions.querySelector('nav').append(link)
   }
@@ -597,9 +716,13 @@ async function mount() {
     if (event.key === 'Escape' && (!guide.hidden || walking || previewing || !isEmbedded)) {
       event.preventDefault()
       if (event.repeat) return
-      if (!guide.hidden || previewing) setGuide(false)
+      if (exploring) setExploring(false)
+      else if (!guide.hidden || previewing) setGuide(false)
       else if (room === 'hall') setGuide(true)
       else goToRoom('hall')
+    } else if (exploring && event.key === 'Enter' && event.target === canvas) {
+      event.preventDefault()
+      if (!event.repeat) switchLight()
     } else if (walking && event.key === 'Enter' && reticle && event.target === canvas) {
       event.preventDefault()
       if (!event.repeat) openPainting(reticle)
@@ -607,6 +730,8 @@ async function mount() {
   }, true)
   canvas.addEventListener('exhibit-lost', () => {
     ++revision
+    live = false
+    if (exploring) setExploring(false)
     delete shell.dataset.hangingYear
     delete shell.dataset.hangingCount
     if (walking) setWalking(false)

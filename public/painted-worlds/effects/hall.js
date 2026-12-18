@@ -12,7 +12,7 @@ const wall = `
   float cornice = 1. - smoothstep(4.4,5.67,p.y);
   float plinth = smoothstep(.06,.66,p.y);
   float ambient = (.68 + .32*reveal) * (.66 + .34*cornice) * (.63 + .37*plinth);
-  float shaft = x + .52*p.y + 1.8*sin(sector*4.);
+  float shaft = x + .52*p.y + 1.8*sin(sector*4.) + .32*sin(hallSeconds*.064);
   float screen = 1. - smoothstep(.13,.36,abs(sin(shaft*3.7)));
   float glaze = exp(-.81*shaft*shaft) + .43*exp(-.56*pow(abs(shaft-2.36),2.));
   float sun = glaze * (1. - .72*screen) * smoothstep(.04,1.,p.y);
@@ -45,14 +45,26 @@ const paving = `
     outgoingLight *= (.47+.095*ribs-.096*joint) * (.95+.045*slabTint+.025*mineral+.018*fleck);
     float polishedEdge = pow(1.-abs(dot(normal,normalize(vViewPosition))),3.);
     outgoingLight += vec3(.22,.20,.16)*.075*polishedEdge*(1.-joint);
-    vec2 sunlight = (q-vec2(1.2,.85))*vec2(.87,1.);
-    float skylight = 1.-smoothstep(3.73,4.27,length(sunlight));
-    float fret = abs(sin(10.*atan(sunlight.y,sunlight.x)));
-    float fan = smoothstep(.035,.185,fret);
-    float frame = smoothstep(.03,.14,abs(length(sunlight)-3.57));
-    float screening = (.23+.77*fan)*(.53+.47*frame);
+    vec2 sunlight = (q-vec2(1.1+.34*sin(hallSeconds*.064),-1.05+.25*cos(hallSeconds*.064)))*vec2(.88,1.);
+    float sunRadius = length(sunlight);
+    float skylight = 1.-smoothstep(3.55,4.54,sunRadius);
+    float theta = atan(sunlight.y,sunlight.x);
+    float mullion = smoothstep(.025,.105,abs(sin(10.*theta)));
+    float tracery = smoothstep(.035,.13,abs(sin(3.25*sunRadius+.19*sin(10.*theta))));
+    float screening = (.19+.81*mullion)*(.37+.63*tracery);
+    outgoingLight *= 1.-.36*skylight*(1.-screening);
+    float secondary = 1.-smoothstep(1.75,3.85,length((q-vec2(-3.4,2.65))*vec2(1.,.84)));
+    float lattice = .34+.66*smoothstep(.035,.18,abs(sin(q.x*1.68+.48*q.y)));
+    // Two side pools place readable tracery in the visible aisle beside the runner.
+    vec2 aisle = vec2(abs(q.x)-5.05,q.y-4.65);
+    float aisleRadius = length(aisle);
+    float aislePool = 1.-smoothstep(2.15,3.12,aisleRadius);
+    float aisleFan = smoothstep(.035,.18,abs(sin(8.*atan(aisle.y,aisle.x))));
+    float aisleRing = smoothstep(.04,.19,abs(aisleRadius-1.85));
+    float aisleTracery = (.21+.79*aisleFan)*(.41+.59*aisleRing);
+    outgoingLight *= 1.-.43*aislePool*(1.-aisleTracery);
     float openDoor = exp(-abs(q.x-.26*q.y-2.72)*.92)*smoothstep(3.4,11.8,-q.y);
-    outgoingLight += vec3(1.,.84,.57)*(.23*daylightPool + .77*screening*skylight + .56*openDoor + .34*glare)*clearance;
+    outgoingLight += vec3(1.,.77,.48)*(.16*daylightPool + .67*screening*skylight + .31*secondary*lattice + .48*aislePool*aisleTracery + .43*openDoor + .22*glare)*clearance;
   }
 `
 const timber = `
@@ -78,15 +90,32 @@ const lining = `
 
 function daylightOn(material, fragment) {
   material.onBeforeCompile = shader => {
+    shader.uniforms.hallSeconds = hallSeconds
     const varying = 'varying vec3 pavilionPoint;\n'
     shader.vertexShader = varying + shader.vertexShader.replace('#include <project_vertex>', `
       pavilionPoint = (modelMatrix * vec4(transformed,1.)).xyz;
       #include <project_vertex>`)
-    shader.fragmentShader = varying + shader.fragmentShader.replace('#include <opaque_fragment>',
+    shader.fragmentShader = varying + 'uniform float hallSeconds;\n' + shader.fragmentShader.replace('#include <opaque_fragment>',
       fragment + '\n#include <opaque_fragment>')
   }
   material.customProgramCacheKey = () => fragment
 }
+
+const hallSeconds = { value: 0 }
+const sunbeam = `
+  varying vec2 vUv;
+  uniform float seconds;
+  void main() {
+    float height = smoothstep(.02,.23,vUv.y)*(1.-smoothstep(.86,1.,vUv.y));
+    float width = mix(.44,.105,vUv.y);
+    float axis = abs(vUv.x-.5 + .028*sin(vUv.y*3.8));
+    float soft = 1.-smoothstep(width*.35,width,axis);
+    float striation = .78+.22*sin(31.*vUv.x+8.*vUv.y);
+    float breath = .92+.08*sin(seconds*.28+vUv.y*2.4);
+    float strength = .16*height*soft*striation*breath;
+    gl_FragColor = vec4(.94,.72,.43,strength);
+  }
+`
 
 export function hall({ room, primary, fx }) {
   courtyard(room)
@@ -117,6 +146,14 @@ export function hall({ room, primary, fx }) {
     const [outerX, outerZ] = radial(11.28)
     roofRibs.rod([innerX, 8.12, innerZ], [outerX, 6.35, outerZ], .085, 0x624635, .095, 8)
     bronze.rod([innerX, 8.03, innerZ], [outerX, 6.26, outerZ], .012, 0xa37a4a, .014, 6)
+    // A pierced leaf and two concentric beads articulate the oculus lip.
+    const next = angle + Math.PI / 10
+    const at = (r, a, y = 8.075) => [r * Math.sin(a), y, r * Math.cos(a)]
+    bronze.rod(at(4.18, angle), at(4.18, next), .013, 0xbc9660, .013, 6)
+    bronze.rod(at(4.48, angle), at(4.48, next), .009, 0x8c683f, .009, 6)
+    const mid = angle + Math.PI / 20
+    bronze.rod(at(4.27, mid-.085), at(4.59, mid), .012, 0xd0aa6e, .007, 6)
+    bronze.rod(at(4.59, mid), at(4.27, mid+.085), .007, 0xd0aa6e, .012, 6)
   }
   // The lower ring is interrupted into ten structural bays, preserving the
   // opening and the existing garden sightlines below the roof.
@@ -143,6 +180,17 @@ export function hall({ room, primary, fx }) {
   roofRibs.finish()
   bronze.finish()
   light.finish()
+
+  // The shafts are camera-facing air, with depth testing against the art and
+  // counters. Their low opacity keeps the collection legible from every bay.
+  const shafts = []
+  for (const [x,z,w] of [[-2.5,-1.15,4.15],[2.25,-1.8,3.8]]) {
+    shafts.push(fx.plane({ name: 'Oculus | warm suspended daylight',
+      position: [x,4.12,z], size: [w,7.7], fragment: sunbeam, additive: false }))
+  }
+  fx.motes({ name: 'Oculus | dust in the daylight', center: [0,3.8,-1.4],
+    span: [5.2,5.8,3.2], count: 58, size: .025, opacity: .27,
+    color: 0xffd6a0, drift: [.07,.06,.04], speed: .12, seed: 819 })
 
   // A low oak dado gives each picture wall a human scale and a visible
   // material boundary without entering the artwork's hanging zone.
@@ -181,4 +229,10 @@ export function hall({ room, primary, fx }) {
       }
     `
   })
+  return { animated: true, update(camera, time, reduced) {
+    hallSeconds.value = reduced ? 0 : time * .001
+    for (const shaft of shafts) shaft.rotation.y = Math.atan2(
+      camera.position.x - shaft.position.x, camera.position.z - shaft.position.z)
+    return false
+  } }
 }

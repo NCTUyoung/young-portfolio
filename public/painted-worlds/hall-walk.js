@@ -56,6 +56,7 @@ export function constrainHallPosition(x, z) {
 
 export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   let active = false
+  let bounds
   let x = 0
   let z = 3
   let yaw = 0
@@ -70,9 +71,16 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   const pressed = new Set()
 
   function report() {
-    camera.position.set(x, EYE_HEIGHT, z)
+    const height = bounds?.height ?? EYE_HEIGHT
+    if (bounds) {
+      const facing = Math.atan2(x - bounds.target[0], z - bounds.target[2])
+      const delta = Math.atan2(Math.sin(yaw - facing), Math.cos(yaw - facing))
+      yaw = facing + clamp(delta, -bounds.turn, bounds.turn)
+      pitch = clamp(pitch, -.92, .86)
+    }
+    camera.position.set(x, height, z)
     const horizontal = Math.cos(pitch)
-    camera.lookAt(x - Math.sin(yaw) * horizontal, EYE_HEIGHT + Math.sin(pitch), z - Math.cos(yaw) * horizontal)
+    camera.lookAt(x - Math.sin(yaw) * horizontal, height + Math.sin(pitch), z - Math.cos(yaw) * horizontal)
     onChange?.({ x, z, yaw, pitch })
     draw()
   }
@@ -93,7 +101,8 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
     const length = Math.hypot(dx, dz)
     const count = Math.max(1, Math.ceil(length / .10))
     for (let i = 0; i < count; i++) {
-      const next = constrainHallPosition(x + dx / count, z + dz / count)
+      const constrain = bounds?.constrain ?? constrainHallPosition
+      const next = constrain(x + dx / count, z + dz / count)
       x = next.x
       z = next.z
     }
@@ -101,6 +110,7 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   }
 
   function moveAlong(forward, right, distance) {
+    distance *= bounds?.pace ?? 1
     const length = Math.hypot(forward, right)
     if (!length) return
     const scale = Math.max(length, 1)
@@ -232,14 +242,15 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
   }
 
   function visibility() { if (document.hidden) clearInputs() }
-  function start(pose) {
+  function start(pose, area) {
+    bounds = area
     if (!pose) {
       const direction = camera.position.clone()
       camera.getWorldDirection(direction)
       pose = { x: camera.position.x, z: camera.position.z,
         yaw: Math.atan2(-direction.x, -direction.z), pitch: Math.asin(clamp(direction.y, -1, 1)) }
     }
-    const position = constrainHallPosition(pose.x, pose.z)
+    const position = (bounds?.constrain ?? constrainHallPosition)(pose.x, pose.z)
     x = position.x
     z = position.z
     yaw = pose.yaw || 0
@@ -251,6 +262,7 @@ export function createHallWalk({ camera, canvas, stick, draw, onChange }) {
 
   function stop() {
     active = false
+    bounds = undefined
     clearInputs()
   }
 
